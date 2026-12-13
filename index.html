@@ -6,7 +6,7 @@
 
 <meta charset="UTF-8">
 
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 
 <title>Brain Arena</title>
 
@@ -32,27 +32,19 @@ header{
 
 background:#20294b;
 
-padding:25px 10px;
+padding:22px 10px;
 
 }
 
-h1{color:#ff65b5;font-size:36px}
+h1{color:#ff65b5;font-size:34px}
 
-.container{
-
-max-width:650px;
-
-margin:20px auto;
-
-padding:15px;
-
-}
+.container{max-width:700px;margin:20px auto;padding:12px}
 
 .card{
 
 background:#20294b;
 
-padding:25px 15px;
+padding:20px 12px;
 
 border-radius:16px;
 
@@ -70,11 +62,11 @@ border:0;
 
 border-radius:10px;
 
-padding:13px 20px;
+padding:13px 18px;
 
 margin:7px;
 
-font-size:17px;
+font-size:16px;
 
 font-weight:bold;
 
@@ -82,37 +74,65 @@ cursor:pointer;
 
 }
 
-button:hover{opacity:.85}
+button:disabled{opacity:.5}
 
-.answer{
+.answer{display:block;width:90%;max-width:350px;margin:10px auto}
 
-display:block;
+#question{font-size:23px;margin:20px 0}
 
-width:90%;
+#message{font-size:19px;font-weight:bold;margin:15px}
 
-max-width:350px;
+.stats{
 
-margin:10px auto;
+display:flex;
 
-}
+justify-content:space-around;
 
-#message{
+flex-wrap:wrap;
 
-font-size:20px;
+gap:10px;
 
 font-weight:bold;
 
-margin:20px;
+}
+
+#oddGrid{
+
+display:grid;
+
+gap:7px;
+
+max-width:420px;
+
+margin:20px auto;
 
 }
 
-#question{
+.shape{
 
-font-size:25px;
+background:#303c67;
 
-margin:25px 0;
+border:2px solid #53618f;
+
+border-radius:10px;
+
+aspect-ratio:1;
+
+display:flex;
+
+align-items:center;
+
+justify-content:center;
+
+font-size:clamp(20px,7vw,38px);
+
+padding:0;
+
+margin:0;
 
 }
+
+.shape:active{transform:scale(.94)}
 
 footer{color:#aaa;padding:25px}
 
@@ -136,7 +156,13 @@ footer{color:#aaa;padding:25px}
 
 <div class="card">
 
-<h2>🏆 Score: <span id="score">0</span></h2>
+<div class="stats">
+
+<div>🏆 Score: <span id="score">0</span></div>
+
+<div>⭐ Level: <span id="level">1</span></div>
+
+</div>
 
 <h3 id="gameName">Choose Your Game</h3>
 
@@ -160,7 +186,17 @@ footer{color:#aaa;padding:25px}
 
 <div id="gameArea" class="card" hidden>
 
+<div class="stats" id="oddStats" hidden>
+
+<div>⏱️ Time: <span id="timer">15</span>s</div>
+
+<div>🎯 Round: <span id="round">1</span>/20</div>
+
+</div>
+
 <div id="question"></div>
+
+<div id="oddGrid"></div>
 
 <div id="answers"></div>
 
@@ -178,29 +214,25 @@ footer{color:#aaa;padding:25px}
 
 <script>
 
-let score = 0;
+let score=0;
 
-let currentGame = "";
+let currentGame="";
 
-let questionIndex = 0;
+let questionIndex=0;
 
-let correctAnswer = "";
+let correctAnswer="";
 
-let memoryTimer = null;
+let memoryTimer=null;
 
-const games = {
+let oddTimer=null;
 
-odd: [
+let timeLeft=15;
 
-{q:"Find the different number",items:["7","7","7","9","7"],a:"9"},
+let oddFinished=false;
 
-{q:"Find the different number",items:["3","3","8","3","3"],a:"8"},
+const games={
 
-{q:"Find the different number",items:["5","5","5","2","5"],a:"2"}
-
-],
-
-math: [
+math:[
 
 {q:"12 × 8 = ?",items:["86","96","88","98"],a:"96"},
 
@@ -208,21 +240,25 @@ math: [
 
 {q:"100 ÷ 4 = ?",items:["20","30","25","40"],a:"25"},
 
-{q:"9 × 7 = ?",items:["56","63","72","69"],a:"63"}
+{q:"9 × 7 = ?",items:["56","63","72","69"],a:"63"},
+
+{q:"15 × 6 = ?",items:["80","90","85","95"],a:"90"}
 
 ],
 
-logic: [
+logic:[
 
 {q:"What has keys but cannot open locks?",items:["A Door","A Piano","A Car","A Box"],a:"A Piano"},
 
 {q:"What gets wetter as it dries?",items:["A Towel","The Sun","A Book","A Cloud"],a:"A Towel"},
 
-{q:"What has a face and two hands but no arms?",items:["A Robot","A Clock","A Doll","A Tree"],a:"A Clock"}
+{q:"What has a face and two hands but no arms?",items:["A Robot","A Clock","A Doll","A Tree"],a:"A Clock"},
+
+{q:"What has many teeth but cannot bite?",items:["A Comb","A Lion","A Shark","A Dog"],a:"A Comb"}
 
 ],
 
-picture: [
+picture:[
 
 {q:"🐝 + 🍯 = ?",items:["Honey","Milk","Water","Bread"],a:"Honey"},
 
@@ -232,7 +268,7 @@ picture: [
 
 ],
 
-memory: [
+memory:[
 
 {q:"Remember these numbers!",items:["4","8","2","9","5"],a:"4-8-2-9-5"},
 
@@ -244,19 +280,39 @@ memory: [
 
 };
 
+const oddPairs=[
+
+["●","○"],["▲","△"],["■","□"],["◆","◇"],
+
+["★","☆"],["⬟","⬡"],["♥","♡"],["✚","✖"],
+
+["◉","◎"],["⬤","⚫"]
+
+];
+
 function startGame(name){
 
 clearTimeout(memoryTimer);
 
-currentGame = name;
+clearInterval(oddTimer);
 
-questionIndex = 0;
+currentGame=name;
 
-document.getElementById("menu").hidden = true;
+questionIndex=0;
 
-document.getElementById("gameArea").hidden = false;
+document.getElementById("menu").hidden=true;
 
-let names = {
+document.getElementById("gameArea").hidden=false;
+
+document.getElementById("oddGrid").innerHTML="";
+
+document.getElementById("answers").innerHTML="";
+
+document.getElementById("message").textContent="";
+
+document.getElementById("nextButton").hidden=true;
+
+let names={
 
 odd:"Find the Odd One",
 
@@ -270,7 +326,23 @@ picture:"Picture Riddles"
 
 };
 
-document.getElementById("gameName").textContent = names[name];
+document.getElementById("gameName").textContent=names[name];
+
+document.getElementById("oddStats").hidden=name!=="odd";
+
+if(name==="odd"){
+
+score=0;
+
+document.getElementById("score").textContent=score;
+
+}else{
+
+score=0;
+
+document.getElementById("score").textContent=score;
+
+}
 
 nextQuestion();
 
@@ -280,51 +352,51 @@ function nextQuestion(){
 
 clearTimeout(memoryTimer);
 
-let list = games[currentGame];
+clearInterval(oddTimer);
 
-if(questionIndex >= list.length){
+document.getElementById("message").textContent="";
 
-document.getElementById("question").textContent = "🎉 Game Completed!";
+document.getElementById("nextButton").hidden=true;
 
-document.getElementById("answers").innerHTML = "";
+if(currentGame==="odd"){
 
-document.getElementById("message").textContent = "Your score: " + score;
-
-document.getElementById("nextButton").hidden = true;
+startOddRound();
 
 return;
 
 }
 
-let q = list[questionIndex];
+let list=games[currentGame];
 
-correctAnswer = q.a;
+if(questionIndex>=list.length){
 
-document.getElementById("message").textContent = "";
+finishGame();
 
-document.getElementById("nextButton").hidden = true;
+return;
 
-let question = document.getElementById("question");
+}
 
-let answers = document.getElementById("answers");
+let q=list[questionIndex];
 
-question.textContent = q.q;
+correctAnswer=q.a;
 
-answers.innerHTML = "";
+document.getElementById("level").textContent=questionIndex+1;
 
-if(currentGame === "memory"){
+document.getElementById("question").textContent=q.q;
 
-question.textContent = q.q + " " + q.items.join(" - ");
+let answers=document.getElementById("answers");
 
-answers.innerHTML = "<p>Memorize the numbers!</p>";
+answers.innerHTML="";
 
-memoryTimer = setTimeout(function(){
+if(currentGame==="memory"){
 
-question.textContent = "What were the numbers?";
+document.getElementById("question").textContent=q.q+" "+q.items.join(" - ");
 
-answers.innerHTML = "";
+memoryTimer=setTimeout(function(){
 
-let choices = [
+document.getElementById("question").textContent="What were the numbers?";
+
+let choices=[
 
 q.a,
 
@@ -336,13 +408,9 @@ q.a,
 
 ];
 
-choices.sort(() => Math.random() - 0.5);
+choices.sort(()=>Math.random()-.5);
 
-choices.forEach(function(choice){
-
-makeButton(choice,choice);
-
-});
+choices.forEach(choice=>makeButton(choice,choice));
 
 },3000);
 
@@ -350,77 +418,209 @@ return;
 
 }
 
-let items = [...q.items];
+let items=[...q.items];
 
-items.sort(() => Math.random() - 0.5);
+items.sort(()=>Math.random()-.5);
 
-items.forEach(function(item){
+items.forEach(item=>makeButton(item,item));
 
-makeButton(item,item);
+}
 
-});
+function startOddRound(){
+
+if(questionIndex>=20){
+
+finishGame();
+
+return;
+
+}
+
+oddFinished=false;
+
+document.getElementById("level").textContent=questionIndex+1;
+
+document.getElementById("round").textContent=questionIndex+1;
+
+document.getElementById("question").textContent="Find the different shape!";
+
+let pair=oddPairs[questionIndex%oddPairs.length];
+
+let normal=pair[0];
+
+let odd=pair[1];
+
+let size=questionIndex<5?3:questionIndex<12?4:questionIndex<17?5:6;
+
+let total=size*size;
+
+let oddPosition=Math.floor(Math.random()*total);
+
+let grid=document.getElementById("oddGrid");
+
+grid.innerHTML="";
+
+grid.style.gridTemplateColumns="repeat("+size+",1fr)";
+
+for(let i=0;i<total;i++){
+
+let btn=document.createElement("button");
+
+btn.className="shape";
+
+btn.textContent=i===oddPosition?odd:normal;
+
+btn.onclick=function(){
+
+if(oddFinished)return;
+
+oddFinished=true;
+
+clearInterval(oddTimer);
+
+if(i===oddPosition){
+
+let bonus=timeLeft;
+
+score+=10+bonus;
+
+document.getElementById("message").textContent="✅ Correct! +"+(10+bonus)+" Points";
+
+}else{
+
+document.getElementById("message").textContent="❌ Wrong! Try the next round.";
+
+}
+
+document.getElementById("score").textContent=score;
+
+grid.querySelectorAll("button").forEach(b=>b.disabled=true);
+
+questionIndex++;
+
+document.getElementById("nextButton").hidden=false;
+
+};
+
+grid.appendChild(btn);
+
+}
+
+timeLeft=15;
+
+document.getElementById("timer").textContent=timeLeft;
+
+oddTimer=setInterval(function(){
+
+timeLeft--;
+
+document.getElementById("timer").textContent=timeLeft;
+
+if(timeLeft<=0){
+
+clearInterval(oddTimer);
+
+if(!oddFinished){
+
+oddFinished=true;
+
+questionIndex++;
+
+grid.querySelectorAll("button").forEach(b=>b.disabled=true);
+
+document.getElementById("message").textContent="⏰ Time is up!";
+
+document.getElementById("nextButton").hidden=false;
+
+}
+
+}
+
+},1000);
 
 }
 
 function makeButton(label,value){
 
-let btn = document.createElement("button");
+let btn=document.createElement("button");
 
-btn.className = "answer";
+btn.className="answer";
 
-btn.textContent = label;
+btn.textContent=label;
 
-btn.addEventListener("click",function(){
+btn.onclick=function(){
 
-checkAnswer(value);
+let buttons=document.querySelectorAll(".answer");
 
-});
+buttons.forEach(b=>b.disabled=true);
+
+if(value===correctAnswer){
+
+score+=10;
+
+document.getElementById("message").textContent="✅ Correct! +10 Points";
+
+}else{
+
+document.getElementById("message").textContent="❌ Wrong! Correct answer: "+correctAnswer;
+
+}
+
+document.getElementById("score").textContent=score;
+
+questionIndex++;
+
+document.getElementById("nextButton").hidden=false;
+
+};
 
 document.getElementById("answers").appendChild(btn);
 
 }
 
-function checkAnswer(value){
+function finishGame(){
 
-let buttons = document.querySelectorAll(".answer");
+clearInterval(oddTimer);
 
-buttons.forEach(function(btn){
+clearTimeout(memoryTimer);
 
-btn.disabled = true;
+document.getElementById("question").textContent="🎉 Game Completed!";
 
-});
+document.getElementById("oddGrid").innerHTML="";
 
-if(value === correctAnswer){
+document.getElementById("answers").innerHTML="";
 
-score += 10;
+document.getElementById("message").textContent="Your final score: "+score;
 
-document.getElementById("score").textContent = score;
+document.getElementById("nextButton").hidden=true;
 
-document.getElementById("message").textContent = "✅ Correct! +10 Points";
+let again=document.createElement("button");
 
-}else{
+again.textContent="🔄 Play Again";
 
-document.getElementById("message").textContent =
+again.onclick=function(){
 
-"❌ Wrong! Correct answer: " + correctAnswer;
+startGame(currentGame);
 
-}
+};
 
-document.getElementById("nextButton").hidden = false;
-
-questionIndex++;
+document.getElementById("answers").appendChild(again);
 
 }
 
 function showMenu(){
 
+clearInterval(oddTimer);
+
 clearTimeout(memoryTimer);
 
-document.getElementById("gameArea").hidden = true;
+document.getElementById("gameArea").hidden=true;
 
-document.getElementById("menu").hidden = false;
+document.getElementById("menu").hidden=false;
 
-document.getElementById("message").textContent = "";
+document.getElementById("oddGrid").innerHTML="";
+
+document.getElementById("answers").innerHTML="";
 
 }
 
