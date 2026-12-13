@@ -12,73 +12,143 @@
 
 <style>
 
-body {
+*{box-sizing:border-box}
 
-  margin: 0;
+body{
 
-  font-family: Arial, sans-serif;
+margin:0;
 
-  background: #10152b;
+font-family:Arial,sans-serif;
 
-  color: white;
+background:#10152b;
 
-  text-align: center;
+color:white;
 
-}
-
-header {
-
-  padding: 35px 15px;
-
-  background: #20294b;
+text-align:center;
 
 }
 
-h1 { color: #ff65b5; font-size: 38px; }
+header{
 
-header p { color: #ddd; }
+padding:30px 15px;
 
-.container {
+background:#20294b;
 
-  max-width: 700px;
-
-  margin: 25px auto;
-
-  padding: 15px;
+border-bottom:3px solid #ff65b5;
 
 }
 
-.game {
+h1{color:#ff65b5;font-size:36px;margin:5px}
 
-  background: #20294b;
+header p{color:#ddd}
 
-  padding: 20px;
+.stats{
 
-  margin: 15px 0;
+display:flex;
 
-  border-radius: 15px;
+justify-content:center;
 
-}
+gap:15px;
 
-button {
+margin:20px;
 
-  background: #ff65b5;
-
-  color: #10152b;
-
-  border: none;
-
-  padding: 12px 25px;
-
-  border-radius: 9px;
-
-  font-size: 16px;
-
-  font-weight: bold;
+flex-wrap:wrap;
 
 }
 
-footer { padding: 25px; color: #aaa; }
+.stat{
+
+background:#20294b;
+
+padding:12px 20px;
+
+border-radius:12px;
+
+}
+
+.stat span{color:#ff65b5;font-weight:bold}
+
+.container{max-width:700px;margin:20px auto;padding:15px}
+
+.games{
+
+display:grid;
+
+grid-template-columns:1fr 1fr;
+
+gap:12px;
+
+}
+
+.game{
+
+background:#20294b;
+
+padding:18px 8px;
+
+border-radius:14px;
+
+border:1px solid #38446c;
+
+cursor:pointer;
+
+font-size:16px;
+
+}
+
+.game:active{background:#39466f}
+
+#playArea{
+
+background:#20294b;
+
+padding:25px 15px;
+
+margin-top:22px;
+
+border-radius:16px;
+
+min-height:250px;
+
+}
+
+button{
+
+background:#ff65b5;
+
+color:#10152b;
+
+border:0;
+
+padding:12px 18px;
+
+border-radius:9px;
+
+font-size:16px;
+
+font-weight:bold;
+
+margin:6px;
+
+cursor:pointer;
+
+}
+
+.answer{
+
+display:block;
+
+width:85%;
+
+max-width:300px;
+
+margin:10px auto;
+
+}
+
+#message{font-size:18px;margin:15px}
+
+footer{padding:25px;color:#aaa}
 
 </style>
 
@@ -96,67 +166,247 @@ footer { padding: 25px; color: #aaa; }
 
 </header>
 
+<div class="stats">
+
+<div class="stat">⭐ Score: <span id="score">0</span></div>
+
+<div class="stat">🏆 Level: <span id="level">1</span></div>
+
+</div>
+
 <div class="container">
 
-<div class="game">
+<h2>Choose Your Challenge</h2>
 
-<h2>🔍 Find the Odd One</h2>
+<div class="games">
 
-<p>Find the different number:</p>
+<div class="game" onclick="startGame('odd')">🔍<br>Find the Odd One</div>
 
-<h2>7 - 7 - 7 - 9 - 7</h2>
+<div class="game" onclick="startGame('memory')">🧠<br>Memory Challenge</div>
 
-<button onclick="alert('Correct answer: 9!')">Reveal Answer</button>
+<div class="game" onclick="startGame('math')">⚡<br>Math Speed</div>
 
-</div>
+<div class="game" onclick="startGame('logic')">💡<br>Logic Puzzles</div>
 
-<div class="game">
-
-<h2>🧠 Memory Challenge</h2>
-
-<p>Remember these numbers:</p>
-
-<h2 id="numbers">4 - 8 - 2 - 9 - 5</h2>
-
-<button onclick="document.getElementById('numbers').innerHTML='What were the numbers? 4 - 8 - 2 - 9 - 5'">Show Numbers</button>
+<div class="game" onclick="startGame('picture')">🖼️<br>Picture Riddles</div>
 
 </div>
 
-<div class="game">
+<div id="playArea">
 
-<h2>⚡ Math Speed</h2>
+<h2>Welcome to Brain Arena!</h2>
 
-<p>What is 12 × 8?</p>
-
-<button onclick="alert('Correct answer: 96!')">Check Answer</button>
-
-</div>
-
-<div class="game">
-
-<h2>💡 Logic Puzzle</h2>
-
-<p>What has keys but cannot open locks?</p>
-
-<button onclick="alert('A piano!')">Reveal Answer</button>
-
-</div>
-
-<div class="game">
-
-<h2>🖼️ Picture Riddles</h2>
-
-<p>More visual challenges coming soon!</p>
+<p>Choose a game above and test your brain.</p>
 
 </div>
 
 </div>
 
-<footer>
+<footer>Brain Arena © 2026</footer>
 
-Brain Arena © 2026
+<script>
 
-</footer>
+let score=0;
+
+let level=1;
+
+let current='';
+
+let question=0;
+
+function updateStats(){
+
+document.getElementById('score').textContent=score;
+
+level=Math.floor(score/50)+1;
+
+document.getElementById('level').textContent=level;
+
+}
+
+function startGame(type){
+
+current=type;
+
+question=0;
+
+nextQuestion();
+
+}
+
+function nextQuestion(){
+
+let area=document.getElementById('playArea');
+
+let html='';
+
+if(current==='odd'){
+
+let questions=[
+
+['7 - 7 - 7 - 9 - 7','9','7','9','5'],
+
+['3 - 3 - 8 - 3 - 3','8','3','8','6'],
+
+['A - A - B - A - A','B','A','C','B'],
+
+['5 - 5 - 5 - 2 - 5','2','5','3','2']
+
+];
+
+let q=questions[question%questions.length];
+
+html='<h2>🔍 Find the Odd One</h2><h2>'+q[0]+'</h2>';
+
+html+=options([q[1],q[2],q[3],q[4]],q[1]);
+
+}
+
+if(current==='memory'){
+
+let questions=[
+
+['4 - 8 - 2 - 9 - 5','48295','48259','42895','48295'],
+
+['7 - 1 - 6 - 3 - 8','71638','71683','76138','71638'],
+
+['2 - 9 - 4 - 1 - 7','29417','29471','24917','29417']
+
+];
+
+let q=questions[question%questions.length];
+
+html='<h2>🧠 Memory Challenge</h2>';
+
+html+='<p>Remember these numbers:</p>';
+
+html+='<h1 id="memoryNumbers">'+q[0]+'</h1>';
+
+html+='<button onclick="hideNumbers()">Hide Numbers</button>';
+
+html+='<div id="memoryAnswers" style="display:none">';
+
+html+='<p>What were the numbers?</p>';
+
+html+=options([q[1],q[2],q[3]],q[1]);
+
+html+='</div>';
+
+}
+
+if(current==='math'){
+
+let a=Math.floor(Math.random()*12)+2;
+
+let b=Math.floor(Math.random()*10)+2;
+
+let answer=a*b;
+
+html='<h2>⚡ Math Speed</h2>';
+
+html+='<h1>'+a+' × '+b+' = ?</h1>';
+
+html+=options([answer,answer+2,answer-3,answer+5].sort(()=>Math.random()-.5),answer);
+
+}
+
+if(current==='logic'){
+
+let questions=[
+
+['What has keys but cannot open locks?','A piano','A door','A car','A piano'],
+
+['What gets wetter as it dries?','A towel','The sun','A book','A towel'],
+
+['What has a face and two hands but no arms?','A clock','A robot','A doll','A clock'],
+
+['What has a neck but no head?','A bottle','A chair','A shoe','A bottle']
+
+];
+
+let q=questions[question%questions.length];
+
+html='<h2>💡 Logic Puzzle</h2><p>'+q[0]+'</p>';
+
+html+=options([q[1],q[2],q[3]],q[4]);
+
+}
+
+if(current==='picture'){
+
+let questions=[
+
+['🌞 + 🌻 = ?','Summer','Winter','Night','Summer'],
+
+['🐝 + 🍯 = ?','Honey','Milk','Water','Honey'],
+
+['🌧️ + ☂️ = ?','Rainy day','Sunny day','Snow','Rainy day'],
+
+['🌙 + ⭐ = ?','Night','Morning','Afternoon','Night']
+
+];
+
+let q=questions[question%questions.length];
+
+html='<h2>🖼️ Picture Riddle</h2><h1>'+q[0]+'</h1>';
+
+html+='<p>What do these pictures suggest?</p>';
+
+html+=options([q[1],q[2],q[3]],q[4]);
+
+}
+
+area.innerHTML=html+'<div id="message"></div>';
+
+}
+
+function options(arr,correct){
+
+return arr.map(x=>'<button class="answer" onclick="checkAnswer(this,'+JSON.stringify(String(correct))+','+JSON.stringify(String(x))+')">'+x+'</button>').join('');
+
+}
+
+function hideNumbers(){
+
+document.getElementById('memoryNumbers').textContent='❓ ❓ ❓ ❓ ❓';
+
+document.getElementById('memoryAnswers').style.display='block';
+
+}
+
+function checkAnswer(btn,correct,chosen){
+
+let message=document.getElementById('message');
+
+if(chosen===correct){
+
+score+=10;
+
+updateStats();
+
+message.innerHTML='✅ Correct! +10 points';
+
+}else{
+
+message.innerHTML='❌ Not quite! Try again.';
+
+return;
+
+}
+
+question++;
+
+let buttons=document.querySelectorAll('.answer');
+
+buttons.forEach(b=>b.disabled=true);
+
+let area=document.getElementById('playArea');
+
+area.innerHTML+='<button onclick="nextQuestion()">Next Challenge ➜</button>';
+
+}
+
+</script>
 
 </body>
 
