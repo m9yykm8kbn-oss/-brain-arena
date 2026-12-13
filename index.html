@@ -8,7 +8,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>Brain Arena</title>
+<title>Brain Arena - Brain Games</title>
 
 <style>
 
@@ -20,67 +20,47 @@ margin:0;
 
 font-family:Arial,sans-serif;
 
-background:#10152b;
-
-color:white;
+color:#fff;
 
 text-align:center;
+
+background:linear-gradient(135deg,#17153b,#29205c,#142e50);
+
+min-height:100vh;
 
 }
 
 header{
 
-background:#20294b;
+padding:30px 12px;
 
-padding:22px 10px;
+background:linear-gradient(120deg,#ff4da6,#8055e8,#368bff);
+
+box-shadow:0 5px 25px #0005;
 
 }
 
-h1{color:#ff65b5;font-size:34px}
+h1{font-size:38px;margin:5px;color:white}
 
-.container{max-width:700px;margin:20px auto;padding:12px}
+header p{margin:8px;font-size:16px}
+
+.container{max-width:760px;margin:20px auto;padding:12px}
 
 .card{
 
-background:#20294b;
+background:linear-gradient(145deg,#29265a,#202d55);
 
-padding:20px 12px;
+border:1px solid #ffffff25;
 
-border-radius:16px;
+border-radius:20px;
+
+padding:22px 14px;
 
 margin:15px 0;
 
-}
-
-button{
-
-background:#ff65b5;
-
-color:#10152b;
-
-border:0;
-
-border-radius:10px;
-
-padding:13px 18px;
-
-margin:7px;
-
-font-size:16px;
-
-font-weight:bold;
-
-cursor:pointer;
+box-shadow:0 8px 25px #0003;
 
 }
-
-button:disabled{opacity:.5}
-
-.answer{display:block;width:90%;max-width:350px;margin:10px auto}
-
-#question{font-size:23px;margin:20px 0}
-
-#message{font-size:19px;font-weight:bold;margin:15px}
 
 .stats{
 
@@ -90,9 +70,105 @@ justify-content:space-around;
 
 flex-wrap:wrap;
 
-gap:10px;
+gap:12px;
 
 font-weight:bold;
+
+font-size:16px;
+
+}
+
+.stat{
+
+background:#ffffff17;
+
+padding:12px 16px;
+
+border-radius:12px;
+
+}
+
+h2{color:#ffd166}
+
+h3{color:#72e6ff}
+
+button{
+
+background:linear-gradient(120deg,#ff69b4,#a56bff);
+
+color:white;
+
+border:0;
+
+border-radius:12px;
+
+padding:14px 18px;
+
+margin:7px;
+
+font-size:16px;
+
+font-weight:bold;
+
+cursor:pointer;
+
+box-shadow:0 4px 12px #0003;
+
+}
+
+button:active{transform:scale(.96)}
+
+button:disabled{opacity:.5;cursor:default}
+
+.menuBtn{
+
+display:block;
+
+width:95%;
+
+max-width:430px;
+
+margin:12px auto;
+
+padding:17px;
+
+font-size:18px;
+
+}
+
+#question{
+
+font-size:23px;
+
+line-height:1.5;
+
+margin:22px 5px;
+
+}
+
+.answer{
+
+display:block;
+
+width:92%;
+
+max-width:420px;
+
+margin:10px auto;
+
+background:linear-gradient(120deg,#3978db,#6556d9);
+
+}
+
+#message{
+
+font-size:19px;
+
+font-weight:bold;
+
+margin:18px 5px;
+
+min-height:25px;
 
 }
 
@@ -102,7 +178,7 @@ display:grid;
 
 gap:7px;
 
-max-width:420px;
+max-width:440px;
 
 margin:20px auto;
 
@@ -110,9 +186,9 @@ margin:20px auto;
 
 .shape{
 
-background:#303c67;
+background:linear-gradient(145deg,#344d86,#533f91);
 
-border:2px solid #53618f;
+border:2px solid #ffffff35;
 
 border-radius:10px;
 
@@ -132,9 +208,41 @@ margin:0;
 
 }
 
-.shape:active{transform:scale(.94)}
+#progress{
 
-footer{color:#aaa;padding:25px}
+height:9px;
+
+background:#ffffff25;
+
+border-radius:20px;
+
+overflow:hidden;
+
+margin:15px 5px;
+
+}
+
+#progressBar{
+
+height:100%;
+
+width:0%;
+
+background:linear-gradient(90deg,#ffca55,#ff65b5,#69e6ff);
+
+transition:width .3s;
+
+}
+
+#timer{color:#ffd166}
+
+#answers{margin-top:15px}
+
+footer{padding:25px;color:#c5c6e8}
+
+.small{font-size:14px;color:#c8d5ff}
+
+[hidden]{display:none!important}
 
 </style>
 
@@ -146,9 +254,9 @@ footer{color:#aaa;padding:25px}
 
 <h1>🧠 Brain Arena</h1>
 
-<p>Challenge Your Mind!</p>
+<p>Think Faster. Play Smarter. Challenge Yourself!</p>
 
-<p>Play. Think. Win.</p>
+<p>🌍 The Ultimate Brain Challenge</p>
 
 </header>
 
@@ -158,41 +266,47 @@ footer{color:#aaa;padding:25px}
 
 <div class="stats">
 
-<div>🏆 Score: <span id="score">0</span></div>
+<div class="stat">🏆 Score: <span id="score">0</span></div>
 
-<div>⭐ Level: <span id="level">1</span></div>
+<div class="stat">⭐ Level: <span id="level">1</span></div>
 
 </div>
 
-<h3 id="gameName">Choose Your Game</h3>
+<h3 id="gameName">Choose Your Challenge</h3>
 
 </div>
 
 <div id="menu" class="card">
 
-<h2>Select a Game</h2>
+<h2>Choose Your Game</h2>
 
-<button onclick="startGame('odd')">🔍 Find the Odd One</button>
+<p class="small">Five games. One powerful brain.</p>
 
-<button onclick="startGame('memory')">🧠 Memory Challenge</button>
+<button class="menuBtn" onclick="startGame('odd')">🔍 Find the Odd One</button>
 
-<button onclick="startGame('math')">⚡ Math Speed</button>
+<button class="menuBtn" onclick="startGame('memory')">🧠 Memory Challenge</button>
 
-<button onclick="startGame('logic')">💡 Logic Puzzle</button>
+<button class="menuBtn" onclick="startGame('math')">⚡ Math Speed</button>
 
-<button onclick="startGame('picture')">🖼️ Picture Riddles</button>
+<button class="menuBtn" onclick="startGame('logic')">💡 Logic Master</button>
+
+<button class="menuBtn" onclick="startGame('picture')">🖼️ Picture Riddles</button>
 
 </div>
 
 <div id="gameArea" class="card" hidden>
 
-<div class="stats" id="oddStats" hidden>
+<div class="stats">
 
-<div>⏱️ Time: <span id="timer">15</span>s</div>
+<div class="stat" id="roundStat">Round: <span id="round">1</span>/20</div>
 
-<div>🎯 Round: <span id="round">1</span>/20</div>
+<div class="stat" id="timerBox" hidden>⏱️ <span id="timer">15</span>s</div>
+
+<div class="stat">🏅 <span id="difficulty">Medium</span></div>
 
 </div>
+
+<div id="progress"><div id="progressBar"></div></div>
 
 <div id="question"></div>
 
@@ -202,7 +316,7 @@ footer{color:#aaa;padding:25px}
 
 <div id="message"></div>
 
-<button id="nextButton" hidden onclick="nextQuestion()">Next Question ➜</button>
+<button id="nextButton" hidden onclick="nextQuestion()">Next Challenge ➜</button>
 
 <button onclick="showMenu()">🏠 Main Menu</button>
 
@@ -210,7 +324,7 @@ footer{color:#aaa;padding:25px}
 
 </div>
 
-<footer>Brain Arena © 2026</footer>
+<footer>Brain Arena © 2026 | Challenge Your Mind</footer>
 
 <script>
 
@@ -222,83 +336,223 @@ let questionIndex=0;
 
 let correctAnswer="";
 
-let memoryTimer=null;
+let timerInterval=null;
 
-let oddTimer=null;
+let memoryTimeout=null;
 
 let timeLeft=15;
 
-let oddFinished=false;
+let answered=false;
 
-const games={
+const logic=[
 
-math:[
+["A farmer has 17 sheep. All but 9 run away. How many remain?",["8","9","17","0"],"9"],
 
-{q:"12 × 8 = ?",items:["86","96","88","98"],a:"96"},
+["You overtake the person in second place in a race. What place are you in?",["First","Second","Third","Fourth"],"Second"],
 
-{q:"25 + 37 = ?",items:["52","62","72","67"],a:"62"},
+["A clock takes 5 seconds to strike 6. How long to strike 12?",["10 seconds","11 seconds","12 seconds","6 seconds"],"11 seconds"],
 
-{q:"100 ÷ 4 = ?",items:["20","30","25","40"],a:"25"},
+["Two fathers and two sons catch 3 fish. Each gets one fish. How?",["One fish is shared","They are 3 people","One gets two fish","There are 4 people"],"They are 3 people"],
 
-{q:"9 × 7 = ?",items:["56","63","72","69"],a:"63"},
+["What comes next: 2, 6, 12, 20, 30, ?",["36","40","42","44"],"42"],
 
-{q:"15 × 6 = ?",items:["80","90","85","95"],a:"90"}
+["A room has 4 corners. A cat sits in each corner. Each cat sees 3 cats. How many cats?",["4","8","12","16"],"4"],
 
-],
+["If yesterday was Monday, what day is the day after tomorrow?",["Wednesday","Thursday","Friday","Sunday"],"Thursday"],
 
-logic:[
+["A number doubled and increased by 6 equals 20. What is it?",["5","6","7","8"],"7"],
 
-{q:"What has keys but cannot open locks?",items:["A Door","A Piano","A Car","A Box"],a:"A Piano"},
+["Which month has 28 days?",["February only","All months","January only","None"],"All months"],
 
-{q:"What gets wetter as it dries?",items:["A Towel","The Sun","A Book","A Cloud"],a:"A Towel"},
+["You have 3 apples and take away 2. How many do you have?",["1","2","3","5"],"2"],
 
-{q:"What has a face and two hands but no arms?",items:["A Robot","A Clock","A Doll","A Tree"],a:"A Clock"},
+["What comes next: 1, 1, 2, 3, 5, 8, ?",["11","12","13","15"],"13"],
 
-{q:"What has many teeth but cannot bite?",items:["A Comb","A Lion","A Shark","A Dog"],a:"A Comb"}
+["A bat and ball cost $1.10. The bat costs $1 more than the ball. Ball cost?",["5 cents","10 cents","15 cents","20 cents"],"5 cents"],
 
-],
+["If 5 machines make 5 items in 5 minutes, how long for 100 machines to make 100 items?",["5 minutes","20 minutes","100 minutes","1 minute"],"5 minutes"],
 
-picture:[
+["What comes next: 3, 9, 27, 81, ?",["162","189","243","324"],"243"],
 
-{q:"🐝 + 🍯 = ?",items:["Honey","Milk","Water","Bread"],a:"Honey"},
+["A man has 4 daughters. Each daughter has one brother. How many children?",["4","5","8","9"],"5"],
 
-{q:"🌞 + 🌻 = ?",items:["Moon","Sunflower","Rain","Snow"],a:"Sunflower"},
+["If you have 10 candles and 2 go out, how many candles remain?",["2","8","10","12"],"10"],
 
-{q:"🐟 + 🌊 = ?",items:["Desert","Ocean","Forest","Mountain"],a:"Ocean"}
+["Which number is missing: 4, 9, 16, 25, ?",["30","32","36","49"],"36"],
 
-],
+["A doctor gives you 3 pills and says take one every 30 minutes. How long until all are taken?",["30 minutes","60 minutes","90 minutes","120 minutes"],"60 minutes"],
 
-memory:[
+["What comes next: 100, 90, 81, 73, 66, ?",["58","60","61","62"],"60"],
 
-{q:"Remember these numbers!",items:["4","8","2","9","5"],a:"4-8-2-9-5"},
+["A plane crashes on a border. Where do they bury the survivors?",["North side","South side","Neither","At the airport"],"Neither"]
 
-{q:"Remember these numbers!",items:["6","1","7","3","9"],a:"6-1-7-3-9"},
+];
 
-{q:"Remember these numbers!",items:["2","5","8","1","4"],a:"2-5-8-1-4"}
+const math=[
 
-]
+["18 × 7",["116","126","136","146"],"126"],
 
-};
+["144 ÷ 12",["10","11","12","14"],"12"],
+
+["25% of 240",["40","50","60","80"],"60"],
+
+["17 × 9",["143","153","163","173"],"153"],
+
+["225 ÷ 15",["12","13","15","18"],"15"],
+
+["36 + 48 ÷ 6",["14","44","84","42"],"44"],
+
+["13²",["156","169","179","196"],"169"],
+
+["15% of 200",["20","25","30","35"],"30"],
+
+["7 × 8 + 12",["56","64","68","72"],"68"],
+
+["144 ÷ 9",["14","15","16","18"],"16"],
+
+["What is 3/4 of 80?",["40","50","60","70"],"60"],
+
+["19 × 11",["199","209","219","229"],"209"],
+
+["√196",["12","13","14","16"],"14"],
+
+["250 - 35 × 4",["100","110","120","140"],"110"],
+
+["What is 2.5 × 16?",["30","35","40","45"],"40"],
+
+["18% of 150",["18","24","27","30"],"27"],
+
+["What is 5³?",["25","75","100","125"],"125"],
+
+["420 ÷ 14",["20","25","30","35"],"30"],
+
+["What is 2/5 of 175?",["60","65","70","75"],"70"],
+
+["48 × 12",["556","566","576","586"],"576"]
+
+];
+
+const pictures=[
+
+["🌙 + 🌧️ = ?",["Sunshine","Moonlight","Rainbow","Snow"],"Moonlight"],
+
+["🔥 + 🐶 = ?",["Hotdog","Fireman","Doghouse","Wolf"],"Hotdog"],
+
+["🌳 + 🍎 = ?",["Pineapple","Apple tree","Forest","Fruit salad"],"Apple tree"],
+
+["⭐ + 🐟 = ?",["Starfish","Goldfish","Seahorse","Shark"],"Starfish"],
+
+["🌈 + 🐍 = ?",["Rainbow snake","Colorful worm","Dragon","Lizard"],"Rainbow snake"],
+
+["🧊 + 🍦 = ?",["Ice cream","Milkshake","Snowman","Cake"],"Ice cream"],
+
+["🐴 + 👞 = ?",["Horsepower","Horseshoe","Cowboy","Stable"],"Horseshoe"],
+
+["🌻 + 🌞 = ?",["Sunflower","Moonflower","Sunset","Garden"],"Sunflower"],
+
+["🦷 + 🪥 = ?",["Doctor","Toothbrush","Dentist","Smile"],"Dentist"],
+
+["🐝 + 🧑‍🍳 = ?",["Beehive","Honey","Beekeeper","Butterfly"],"Beekeeper"],
+
+["📚 + 🐛 = ?",["Bookworm","Library","Caterpillar","Teacher"],"Bookworm"],
+
+["🌧️ + 🧥 = ?",["Raincoat","Umbrella","Winter","Storm"],"Raincoat"],
+
+["🦶 + ⚽ = ?",["Football","Basketball","Tennis","Running"],"Football"],
+
+["🍳 + 🥚 = ?",["Breakfast","Omelette","Kitchen","Chicken"],"Omelette"],
+
+["🐱 + 🐟 = ?",["Catfish","Kitten","Goldfish","Shark"],"Catfish"],
+
+["🌍 + 🪱 = ?",["Earthworm","Snake","Garden","Soil"],"Earthworm"],
+
+["☀️ + 🕶️ = ?",["Night","Sunglasses","Summer","Stars"],"Sunglasses"],
+
+["🧠 + 🌩️ = ?",["Brainstorm","Thunder","Memory","Lightning"],"Brainstorm"],
+
+["🦋 + 🏠 = ?",["Butterfly house","Cocoon","Garden","Insect"],"Cocoon"],
+
+["❄️ + 👨 = ?",["Snowman","Ice king","Winter","Mountain"],"Snowman"]
+
+];
+
+const memoryPatterns=[
+
+["3 - 8 - 1 - 6 - 4",["3-8-1-6-4","3-8-6-1-4","3-1-8-6-4","8-3-1-6-4"],"3-8-1-6-4"],
+
+["7 - 2 - 9 - 5 - 1 - 8",["7-2-9-5-1-8","7-9-2-5-1-8","7-2-9-1-5-8","2-7-9-5-1-8"],"7-2-9-5-1-8"],
+
+["4 - 1 - 8 - 3 - 9 - 2",["4-1-8-3-9-2","4-8-1-3-9-2","4-1-8-9-3-2","1-4-8-3-9-2"],"4-1-8-3-9-2"],
+
+["6 - 2 - 5 - 9 - 1 - 7 - 3",["6-2-5-9-1-7-3","6-5-2-9-1-7-3","6-2-5-1-9-7-3","2-6-5-9-1-7-3"],"6-2-5-9-1-7-3"],
+
+["8 - 3 - 1 - 7 - 4 - 9 - 2",["8-3-1-7-4-9-2","8-1-3-7-4-9-2","8-3-1-4-7-9-2","3-8-1-7-4-9-2"],"8-3-1-7-4-9-2"],
+
+["5 - 9 - 2 - 6 - 1 - 8 - 4 - 3",["5-9-2-6-1-8-4-3","5-2-9-6-1-8-4-3","5-9-2-1-6-8-4-3","9-5-2-6-1-8-4-3"],"5-9-2-6-1-8-4-3"],
+
+["1 - 7 - 4 - 9 - 2 - 6 - 8 - 3",["1-7-4-9-2-6-8-3","1-4-7-9-2-6-8-3","1-7-4-2-9-6-8-3","7-1-4-9-2-6-8-3"],"1-7-4-9-2-6-8-3"],
+
+["9 - 2 - 5 - 1 - 8 - 3 - 6 - 4",["9-2-5-1-8-3-6-4","9-5-2-1-8-3-6-4","9-2-5-8-1-3-6-4","2-9-5-1-8-3-6-4"],"9-2-5-1-8-3-6-4"],
+
+["2 - 8 - 4 - 1 - 7 - 3 - 9 - 5 - 6",["2-8-4-1-7-3-9-5-6","2-4-8-1-7-3-9-5-6","2-8-4-7-1-3-9-5-6","8-2-4-1-7-3-9-5-6"],"2-8-4-1-7-3-9-5-6"],
+
+["6 - 1 - 9 - 3 - 7 - 2 - 5 - 8 - 4",["6-1-9-3-7-2-5-8-4","6-9-1-3-7-2-5-8-4","6-1-9-7-3-2-5-8-4","1-6-9-3-7-2-5-8-4"],"6-1-9-3-7-2-5-8-4"],
+
+["4 - 9 - 2 - 7 - 1 - 5 - 8 - 3 - 6",["4-9-2-7-1-5-8-3-6","4-2-9-7-1-5-8-3-6","4-9-2-1-7-5-8-3-6","9-4-2-7-1-5-8-3-6"],"4-9-2-7-1-5-8-3-6"],
+
+["7 - 3 - 8 - 1 - 6 - 4 - 9 - 2 - 5",["7-3-8-1-6-4-9-2-5","7-8-3-1-6-4-9-2-5","7-3-8-6-1-4-9-2-5","3-7-8-1-6-4-9-2-5"],"7-3-8-1-6-4-9-2-5"],
+
+["1 - 5 - 9 - 2 - 6 - 3 - 8 - 4 - 7",["1-5-9-2-6-3-8-4-7","1-9-5-2-6-3-8-4-7","1-5-9-6-2-3-8-4-7","5-1-9-2-6-3-8-4-7"],"1-5-9-2-6-3-8-4-7"],
+
+["8 - 4 - 1 - 6 - 3 - 9 - 2 - 5 - 7",["8-4-1-6-3-9-2-5-7","8-1-4-6-3-9-2-5-7","8-4-1-3-6-9-2-5-7","4-8-1-6-3-9-2-5-7"],"8-4-1-6-3-9-2-5-7"],
+
+["3 - 9 - 5 - 1 - 7 - 2 - 8 - 6 - 4",["3-9-5-1-7-2-8-6-4","3-5-9-1-7-2-8-6-4","3-9-5-7-1-2-8-6-4","9-3-5-1-7-2-8-6-4"],"3-9-5-1-7-2-8-6-4"],
+
+["2 - 6 - 1 - 8 - 4 - 9 - 3 - 7 - 5",["2-6-1-8-4-9-3-7-5","2-1-6-8-4-9-3-7-5","2-6-1-4-8-9-3-7-5","6-2-1-8-4-9-3-7-5"],"2-6-1-8-4-9-3-7-5"],
+
+["9 - 4 - 7 - 2 - 5 - 1 - 8 - 3 - 6",["9-4-7-2-5-1-8-3-6","9-7-4-2-5-1-8-3-6","9-4-7-5-2-1-8-3-6","4-9-7-2-5-1-8-3-6"],"9-4-7-2-5-1-8-3-6"],
+
+["5 - 2 - 8 - 4 - 1 - 9 - 6 - 3 - 7",["5-2-8-4-1-9-6-3-7","5-8-2-4-1-9-6-3-7","5-2-8-1-4-9-6-3-7","2-5-8-4-1-9-6-3-7"],"5-2-8-4-1-9-6-3-7"],
+
+["1 - 8 - 3 - 6 - 2 - 9 - 4 - 7 - 5",["1-8-3-6-2-9-4-7-5","1-3-8-6-2-9-4-7-5","1-8-3-2-6-9-4-7-5","8-1-3-6-2-9-4-7-5"],"1-8-3-6-2-9-4-7-5"],
+
+["6 - 3 - 9 - 1 - 5 - 8 - 2 - 4 - 7",["6-3-9-1-5-8-2-4-7","6-9-3-1-5-8-2-4-7","6-3-9-5-1-8-2-4-7","3-6-9-1-5-8-2-4-7"],"6-3-9-1-5-8-2-4-7"]
+
+];
 
 const oddPairs=[
 
 ["●","○"],["▲","△"],["■","□"],["◆","◇"],
 
-["★","☆"],["⬟","⬡"],["♥","♡"],["✚","✖"],
+["★","☆"],["♥","♡"],["⬟","⬡"],["◉","◎"],
 
-["◉","◎"],["⬤","⚫"]
+["✚","✖"],["⬤","⚫"],["◼","◻"],["🔴","🟠"],
+
+["🟦","🟪"],["🔺","🔻"],["🌕","🌖"],["☀️","🌙"],
+
+["🐱","🐶"],["🍎","🍐"],["🚗","🚕"],["♠️","♣️"]
 
 ];
 
+function shuffle(arr){
+
+return [...arr].sort(()=>Math.random()-.5);
+
+}
+
 function startGame(name){
 
-clearTimeout(memoryTimer);
+clearInterval(timerInterval);
 
-clearInterval(oddTimer);
+clearTimeout(memoryTimeout);
 
 currentGame=name;
 
 questionIndex=0;
+
+score=0;
+
+document.getElementById("score").textContent=score;
 
 document.getElementById("menu").hidden=true;
 
@@ -312,37 +566,23 @@ document.getElementById("message").textContent="";
 
 document.getElementById("nextButton").hidden=true;
 
-let names={
+const names={
 
-odd:"Find the Odd One",
+odd:"🔍 Find the Odd One",
 
-memory:"Memory Challenge",
+memory:"🧠 Memory Challenge",
 
-math:"Math Speed",
+math:"⚡ Math Speed",
 
-logic:"Logic Puzzle",
+logic:"💡 Logic Master",
 
-picture:"Picture Riddles"
+picture:"🖼️ Picture Riddles"
 
 };
 
 document.getElementById("gameName").textContent=names[name];
 
-document.getElementById("oddStats").hidden=name!=="odd";
-
-if(name==="odd"){
-
-score=0;
-
-document.getElementById("score").textContent=score;
-
-}else{
-
-score=0;
-
-document.getElementById("score").textContent=score;
-
-}
+document.getElementById("timerBox").hidden=name!=="odd";
 
 nextQuestion();
 
@@ -350,83 +590,19 @@ nextQuestion();
 
 function nextQuestion(){
 
-clearTimeout(memoryTimer);
+clearInterval(timerInterval);
 
-clearInterval(oddTimer);
+clearTimeout(memoryTimeout);
+
+answered=false;
 
 document.getElementById("message").textContent="";
 
 document.getElementById("nextButton").hidden=true;
 
-if(currentGame==="odd"){
+document.getElementById("oddGrid").innerHTML="";
 
-startOddRound();
-
-return;
-
-}
-
-let list=games[currentGame];
-
-if(questionIndex>=list.length){
-
-finishGame();
-
-return;
-
-}
-
-let q=list[questionIndex];
-
-correctAnswer=q.a;
-
-document.getElementById("level").textContent=questionIndex+1;
-
-document.getElementById("question").textContent=q.q;
-
-let answers=document.getElementById("answers");
-
-answers.innerHTML="";
-
-if(currentGame==="memory"){
-
-document.getElementById("question").textContent=q.q+" "+q.items.join(" - ");
-
-memoryTimer=setTimeout(function(){
-
-document.getElementById("question").textContent="What were the numbers?";
-
-let choices=[
-
-q.a,
-
-"1-2-3-4-5",
-
-"9-8-7-6-5",
-
-"5-4-3-2-1"
-
-];
-
-choices.sort(()=>Math.random()-.5);
-
-choices.forEach(choice=>makeButton(choice,choice));
-
-},3000);
-
-return;
-
-}
-
-let items=[...q.items];
-
-items.sort(()=>Math.random()-.5);
-
-items.forEach(item=>makeButton(item,item));
-
-}
-
-function startOddRound(){
+document.getElementById("answers").innerHTML="";
 
 if(questionIndex>=20){
 
@@ -436,29 +612,125 @@ return;
 
 }
 
-oddFinished=false;
-
 document.getElementById("level").textContent=questionIndex+1;
 
 document.getElementById("round").textContent=questionIndex+1;
 
-document.getElementById("question").textContent="Find the different shape!";
+document.getElementById("progressBar").style.width=(questionIndex/20*100)+"%";
 
-let pair=oddPairs[questionIndex%oddPairs.length];
+let difficulty=questionIndex<7?"Medium":questionIndex<14?"Hard":"Expert";
+
+document.getElementById("difficulty").textContent=difficulty;
+
+if(currentGame==="odd")startOdd();
+
+if(currentGame==="memory")startMemory();
+
+if(currentGame==="math")showQuestion(math[questionIndex]);
+
+if(currentGame==="logic")showQuestion(logic[questionIndex]);
+
+if(currentGame==="picture")showQuestion(pictures[questionIndex]);
+
+}
+
+function showQuestion(q){
+
+document.getElementById("question").textContent=q[0];
+
+correctAnswer=q[2];
+
+shuffle(q[1]).forEach(x=>makeAnswer(x));
+
+}
+
+function makeAnswer(value){
+
+let btn=document.createElement("button");
+
+btn.className="answer";
+
+btn.textContent=value;
+
+btn.onclick=()=>checkAnswer(value);
+
+document.getElementById("answers").appendChild(btn);
+
+}
+
+function checkAnswer(value){
+
+if(answered)return;
+
+answered=true;
+
+document.querySelectorAll(".answer").forEach(b=>b.disabled=true);
+
+if(value===correctAnswer){
+
+let points=currentGame==="math"?15:10;
+
+score+=points;
+
+document.getElementById("message").textContent="✅ Correct! +"+points+" points";
+
+}else{
+
+document.getElementById("message").textContent="❌ Not quite! Correct answer: "+correctAnswer;
+
+}
+
+document.getElementById("score").textContent=score;
+
+questionIndex++;
+
+document.getElementById("nextButton").hidden=false;
+
+}
+
+function startMemory(){
+
+let q=memoryPatterns[questionIndex];
+
+correctAnswer=q[2];
+
+document.getElementById("question").textContent="Memorize this sequence!";
+
+document.getElementById("answers").innerHTML=
+
+"<h2 style='font-size:30px;color:#ffd166'>"+q[0]+"</h2><p class='small'>Remember the exact order!</p>";
+
+let seconds=questionIndex<7?4:questionIndex<14?3:2;
+
+memoryTimeout=setTimeout(()=>{
+
+document.getElementById("question").textContent="What was the exact sequence?";
+
+document.getElementById("answers").innerHTML="";
+
+shuffle(q[1]).forEach(x=>makeAnswer(x));
+
+},seconds*1000);
+
+}
+
+function startOdd(){
+
+let pair=oddPairs[questionIndex];
 
 let normal=pair[0];
 
-let odd=pair[1];
+let different=pair[1];
 
 let size=questionIndex<5?3:questionIndex<12?4:questionIndex<17?5:6;
 
 let total=size*size;
 
-let oddPosition=Math.floor(Math.random()*total);
+let target=Math.floor(Math.random()*total);
+
+document.getElementById("question").textContent="Find the one different symbol!";
 
 let grid=document.getElementById("oddGrid");
-
-grid.innerHTML="";
 
 grid.style.gridTemplateColumns="repeat("+size+",1fr)";
 
@@ -468,33 +740,33 @@ let btn=document.createElement("button");
 
 btn.className="shape";
 
-btn.textContent=i===oddPosition?odd:normal;
+btn.textContent=i===target?different:normal;
 
-btn.onclick=function(){
+btn.onclick=()=>{
 
-if(oddFinished)return;
+if(answered)return;
 
-oddFinished=true;
+answered=true;
 
-clearInterval(oddTimer);
+clearInterval(timerInterval);
 
-if(i===oddPosition){
+grid.querySelectorAll("button").forEach(b=>b.disabled=true);
+
+if(i===target){
 
 let bonus=timeLeft;
 
 score+=10+bonus;
 
-document.getElementById("message").textContent="✅ Correct! +"+(10+bonus)+" Points";
+document.getElementById("message").textContent="🎯 Excellent! +"+(10+bonus)+" points";
 
 }else{
 
-document.getElementById("message").textContent="❌ Wrong! Try the next round.";
+document.getElementById("message").textContent="❌ Wrong! Keep going.";
 
 }
 
 document.getElementById("score").textContent=score;
-
-grid.querySelectorAll("button").forEach(b=>b.disabled=true);
 
 questionIndex++;
 
@@ -510,7 +782,9 @@ timeLeft=15;
 
 document.getElementById("timer").textContent=timeLeft;
 
-oddTimer=setInterval(function(){
+timerInterval=setInterval(()=>{
+
+if(answered)return;
 
 timeLeft--;
 
@@ -518,21 +792,17 @@ document.getElementById("timer").textContent=timeLeft;
 
 if(timeLeft<=0){
 
-clearInterval(oddTimer);
+clearInterval(timerInterval);
 
-if(!oddFinished){
-
-oddFinished=true;
-
-questionIndex++;
+answered=true;
 
 grid.querySelectorAll("button").forEach(b=>b.disabled=true);
 
 document.getElementById("message").textContent="⏰ Time is up!";
 
-document.getElementById("nextButton").hidden=false;
+questionIndex++;
 
-}
+document.getElementById("nextButton").hidden=false;
 
 }
 
@@ -540,79 +810,39 @@ document.getElementById("nextButton").hidden=false;
 
 }
 
-function makeButton(label,value){
-
-let btn=document.createElement("button");
-
-btn.className="answer";
-
-btn.textContent=label;
-
-btn.onclick=function(){
-
-let buttons=document.querySelectorAll(".answer");
-
-buttons.forEach(b=>b.disabled=true);
-
-if(value===correctAnswer){
-
-score+=10;
-
-document.getElementById("message").textContent="✅ Correct! +10 Points";
-
-}else{
-
-document.getElementById("message").textContent="❌ Wrong! Correct answer: "+correctAnswer;
-
-}
-
-document.getElementById("score").textContent=score;
-
-questionIndex++;
-
-document.getElementById("nextButton").hidden=false;
-
-};
-
-document.getElementById("answers").appendChild(btn);
-
-}
-
 function finishGame(){
 
-clearInterval(oddTimer);
+clearInterval(timerInterval);
 
-clearTimeout(memoryTimer);
+clearTimeout(memoryTimeout);
 
-document.getElementById("question").textContent="🎉 Game Completed!";
+document.getElementById("question").textContent="🏆 Challenge Completed!";
 
 document.getElementById("oddGrid").innerHTML="";
 
 document.getElementById("answers").innerHTML="";
 
-document.getElementById("message").textContent="Your final score: "+score;
+document.getElementById("progressBar").style.width="100%";
 
-document.getElementById("nextButton").hidden=true;
+document.getElementById("message").innerHTML=
 
-let again=document.createElement("button");
+"Your final score: <span style='color:#ffd166'>"+score+"</span><br><br>Great job!";
 
-again.textContent="🔄 Play Again";
+let btn=document.createElement("button");
 
-again.onclick=function(){
+btn.textContent="🔄 Play Again";
 
-startGame(currentGame);
+btn.onclick=()=>startGame(currentGame);
 
-};
-
-document.getElementById("answers").appendChild(again);
+document.getElementById("answers").appendChild(btn);
 
 }
 
 function showMenu(){
 
-clearInterval(oddTimer);
+clearInterval(timerInterval);
 
-clearTimeout(memoryTimer);
+clearTimeout(memoryTimeout);
 
 document.getElementById("gameArea").hidden=true;
 
