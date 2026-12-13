@@ -1,861 +1,261 @@
-<!DOCTYPE html>
-
+<!doctype html>
 <html lang="en">
-
 <head>
-
-<meta charset="UTF-8">
-
-<meta name="viewport" content="width=device-width, initial-scale=1">
-
-<title>Brain Arena - Brain Games</title>
-
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brain Arena</title>
 <style>
-
-*{box-sizing:border-box}
-
-body{
-
-margin:0;
-
-font-family:Arial,sans-serif;
-
-color:#fff;
-
-text-align:center;
-
-background:linear-gradient(135deg,#17153b,#29205c,#142e50);
-
-min-height:100vh;
-
-}
-
-header{
-
-padding:30px 12px;
-
-background:linear-gradient(120deg,#ff4da6,#8055e8,#368bff);
-
-box-shadow:0 5px 25px #0005;
-
-}
-
-h1{font-size:38px;margin:5px;color:white}
-
-header p{margin:8px;font-size:16px}
-
-.container{max-width:760px;margin:20px auto;padding:12px}
-
-.card{
-
-background:linear-gradient(145deg,#29265a,#202d55);
-
-border:1px solid #ffffff25;
-
-border-radius:20px;
-
-padding:22px 14px;
-
-margin:15px 0;
-
-box-shadow:0 8px 25px #0003;
-
-}
-
-.stats{
-
-display:flex;
-
-justify-content:space-around;
-
-flex-wrap:wrap;
-
-gap:12px;
-
-font-weight:bold;
-
-font-size:16px;
-
-}
-
-.stat{
-
-background:#ffffff17;
-
-padding:12px 16px;
-
-border-radius:12px;
-
-}
-
-h2{color:#ffd166}
-
-h3{color:#72e6ff}
-
-button{
-
-background:linear-gradient(120deg,#ff69b4,#a56bff);
-
-color:white;
-
-border:0;
-
-border-radius:12px;
-
-padding:14px 18px;
-
-margin:7px;
-
-font-size:16px;
-
-font-weight:bold;
-
-cursor:pointer;
-
-box-shadow:0 4px 12px #0003;
-
-}
-
-button:active{transform:scale(.96)}
-
-button:disabled{opacity:.5;cursor:default}
-
-.menuBtn{
-
-display:block;
-
-width:95%;
-
-max-width:430px;
-
-margin:12px auto;
-
-padding:17px;
-
-font-size:18px;
-
-}
-
-#question{
-
-font-size:23px;
-
-line-height:1.5;
-
-margin:22px 5px;
-
-}
-
-.answer{
-
-display:block;
-
-width:92%;
-
-max-width:420px;
-
-margin:10px auto;
-
-background:linear-gradient(120deg,#3978db,#6556d9);
-
-}
-
-#message{
-
-font-size:19px;
-
-font-weight:bold;
-
-margin:18px 5px;
-
-min-height:25px;
-
-}
-
-#oddGrid{
-
-display:grid;
-
-gap:7px;
-
-max-width:440px;
-
-margin:20px auto;
-
-}
-
-.shape{
-
-background:linear-gradient(145deg,#344d86,#533f91);
-
-border:2px solid #ffffff35;
-
-border-radius:10px;
-
-aspect-ratio:1;
-
-display:flex;
-
-align-items:center;
-
-justify-content:center;
-
-font-size:clamp(20px,7vw,38px);
-
-padding:0;
-
-margin:0;
-
-}
-
-#progress{
-
-height:9px;
-
-background:#ffffff25;
-
-border-radius:20px;
-
-overflow:hidden;
-
-margin:15px 5px;
-
-}
-
-#progressBar{
-
-height:100%;
-
-width:0%;
-
-background:linear-gradient(90deg,#ffca55,#ff65b5,#69e6ff);
-
-transition:width .3s;
-
-}
-
-#timer{color:#ffd166}
-
-#answers{margin-top:15px}
-
-footer{padding:25px;color:#c5c6e8}
-
-.small{font-size:14px;color:#c8d5ff}
-
-[hidden]{display:none!important}
-
-</style>
-
-</head>
-
-<body>
-
-<header>
-
-<h1>🧠 Brain Arena</h1>
-
-<p>Think Faster. Play Smarter. Challenge Yourself!</p>
-
-<p>🌍 The Ultimate Brain Challenge</p>
-
-</header>
-
-<div class="container">
-
-<div class="card">
-
-<div class="stats">
-
-<div class="stat">🏆 Score: <span id="score">0</span></div>
-
-<div class="stat">⭐ Level: <span id="level">1</span></div>
-
-</div>
-
-<h3 id="gameName">Choose Your Challenge</h3>
-
-</div>
-
-<div id="menu" class="card">
-
-<h2>Choose Your Game</h2>
-
-<p class="small">Five games. One powerful brain.</p>
-
-<button class="menuBtn" onclick="startGame('odd')">🔍 Find the Odd One</button>
-
-<button class="menuBtn" onclick="startGame('memory')">🧠 Memory Challenge</button>
-
-<button class="menuBtn" onclick="startGame('math')">⚡ Math Speed</button>
-
-<button class="menuBtn" onclick="startGame('logic')">💡 Logic Master</button>
-
-<button class="menuBtn" onclick="startGame('picture')">🖼️ Picture Riddles</button>
-
-</div>
-
-<div id="gameArea" class="card" hidden>
-
-<div class="stats">
-
-<div class="stat" id="roundStat">Round: <span id="round">1</span>/20</div>
-
-<div class="stat" id="timerBox" hidden>⏱️ <span id="timer">15</span>s</div>
-
-<div class="stat">🏅 <span id="difficulty">Medium</span></div>
-
-</div>
-
-<div id="progress"><div id="progressBar"></div></div>
-
-<div id="question"></div>
-
-<div id="oddGrid"></div>
-
-<div id="answers"></div>
-
-<div id="message"></div>
-
-<button id="nextButton" hidden onclick="nextQuestion()">Next Challenge ➜</button>
-
-<button onclick="showMenu()">🏠 Main Menu</button>
-
-</div>
-
-</div>
-
-<footer>Brain Arena © 2026 | Challenge Your Mind</footer>
-
+:root{--bg:#101329;--card:#1c2142;--ink:#f7f7ff;--muted:#b9c0e8;--a:#8b5cf6;--b:#06b6d4;--good:#22c55e;--bad:#fb7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0,#34306b 0,transparent 35%),linear-gradient(145deg,#101329,#171b38);color:var(--ink);font-family:system-ui,-apple-system,Arial,sans-serif;min-height:100vh}
+.wrap{max-width:900px;margin:auto;padding:20px 14px 36px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-size:clamp(25px,6vw,38px);font-weight:900;letter-spacing:.3px}.logo span{color:#f0abfc}.pill,button,select{border:0;border-radius:14px;padding:12px 16px;font-weight:750;color:white;background:linear-gradient(110deg,var(--a),#5b7cfa);cursor:pointer}
+#lang{background:#282e57;border:1px solid #59618f}.hero{text-align:center;padding:32px 10px 24px}.hero h1{font-size:clamp(28px,7vw,46px);margin:8px 0}.hero p{color:var(--muted);margin:8px auto;max-width:620px}
+.stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:18px 0}.stat{background:#ffffff12;border:1px solid #ffffff20;border-radius:14px;padding:10px 16px;min-width:105px}.stat b{display:block;font-size:21px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px;margin-top:22px}
+.card{background:linear-gradient(145deg,#252b55,#1a2040);border:1px solid #ffffff20;border-radius:20px;padding:18px;text-align:left;box-shadow:0 10px 30px #0003;cursor:pointer;transition:.18s}
+.card:active{transform:scale(.98)}.icon{font-size:34px}.card h3{margin:8px 0 4px}.card p{margin:0;color:var(--muted);font-size:14px}
+.panel{background:#1b2143;border:1px solid #ffffff24;border-radius:22px;padding:20px;margin-top:20px;box-shadow:0 12px 35px #0004}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.muted{color:var(--muted)}
+.progress{height:9px;background:#ffffff20;border-radius:9px;overflow:hidden;margin:14px 0}.bar{height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#a78bfa);transition:width .2s}
+.question{font-size:clamp(20px,4vw,27px);font-weight:800;line-height:1.45;margin:22px 0}.answers{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.answer{background:#303762;border:1px solid #6872a7;text-align:left;min-height:58px;line-height:1.35}.answer:hover{filter:brightness(1.15)}.answer.correct{background:#17643e;border-color:#4ade80}.answer.wrong{background:#7f263b;border-color:#fb7185}.answer:disabled{cursor:default;opacity:1}
+.feedback{min-height:30px;font-weight:800;margin:14px 0}.actions{display:flex;gap:10px;flex-wrap:wrap}.secondary{background:#343b67}.hidden{display:none!important}
+footer{text-align:center;color:#8f97c6;font-size:12px;margin:32px 0 0}
+@media(max-width:520px){.answers{grid-template-columns:1fr}.wrap{padding:14px 11px}.panel{padding:16px}}
+</style></head>
+<body><main class="wrap">
+<header class="top"><div class="logo">🧠 Brain <span>Arena</span></div><button id="lang" class="pill">العربية</button></header>
+<section id="home">
+<div class="hero"><h1 id="welcome">Challenge Your Mind!</h1><p id="intro">Choose a category, answer 20 questions, and beat your best score.</p>
+<div class="stats"><div class="stat"><b>8</b><span id="catsLabel">Categories</span></div><div class="stat"><b>20</b><span id="qsLabel">Questions each</span></div><div class="stat"><b>3</b><span id="levelsLabel">Difficulty levels</span></div></div></div>
+<div class="grid" id="categories"></div></section>
+<section id="game" class="panel hidden">
+<div class="row"><div><b id="catName">Category</b><div class="muted" id="level">Medium</div></div><div class="row"><span class="pill" id="score">⭐ 0</span><span class="pill" id="timer">⏱ 20</span></div></div>
+<div class="row muted" style="margin-top:12px"><span id="progressText">Question 1 / 20</span><span id="levelText">MEDIUM</span></div><div class="progress"><div class="bar" id="bar"></div></div>
+<div class="question" id="question"></div><div class="answers" id="answers"></div><div class="feedback" id="feedback"></div>
+<div class="actions"><button id="next" class="hidden">Next question →</button><button id="quit" class="secondary">Back to categories</button></div>
+</section>
+<section id="result" class="panel hidden" style="text-align:center"><div style="font-size:52px">🏆</div><h2 id="resultTitle">Challenge complete!</h2><p id="resultText" class="muted"></p><div class="stats"><div class="stat"><b id="finalScore">0</b><span id="pointsLabel">Points</span></div><div class="stat"><b id="correctCount">0/20</b><span id="correctLabel">Correct answers</span></div></div><div class="actions" style="justify-content:center"><button id="again">Play again</button><button id="homeBtn" class="secondary">Categories</button></div></section>
+<footer>Designed &amp; Created by Ghadeer Alissa</footer></main>
 <script>
-
-let score=0;
-
-let currentGame="";
-
-let questionIndex=0;
-
-let correctAnswer="";
-
-let timerInterval=null;
-
-let memoryTimeout=null;
-
-let timeLeft=15;
-
-let answered=false;
-
-const logic=[
-
-["A farmer has 17 sheep. All but 9 run away. How many remain?",["8","9","17","0"],"9"],
-
-["You overtake the person in second place in a race. What place are you in?",["First","Second","Third","Fourth"],"Second"],
-
-["A clock takes 5 seconds to strike 6. How long to strike 12?",["10 seconds","11 seconds","12 seconds","6 seconds"],"11 seconds"],
-
-["Two fathers and two sons catch 3 fish. Each gets one fish. How?",["One fish is shared","They are 3 people","One gets two fish","There are 4 people"],"They are 3 people"],
-
-["What comes next: 2, 6, 12, 20, 30, ?",["36","40","42","44"],"42"],
-
-["A room has 4 corners. A cat sits in each corner. Each cat sees 3 cats. How many cats?",["4","8","12","16"],"4"],
-
-["If yesterday was Monday, what day is the day after tomorrow?",["Wednesday","Thursday","Friday","Sunday"],"Thursday"],
-
-["A number doubled and increased by 6 equals 20. What is it?",["5","6","7","8"],"7"],
-
-["Which month has 28 days?",["February only","All months","January only","None"],"All months"],
-
-["You have 3 apples and take away 2. How many do you have?",["1","2","3","5"],"2"],
-
-["What comes next: 1, 1, 2, 3, 5, 8, ?",["11","12","13","15"],"13"],
-
-["A bat and ball cost $1.10. The bat costs $1 more than the ball. Ball cost?",["5 cents","10 cents","15 cents","20 cents"],"5 cents"],
-
-["If 5 machines make 5 items in 5 minutes, how long for 100 machines to make 100 items?",["5 minutes","20 minutes","100 minutes","1 minute"],"5 minutes"],
-
-["What comes next: 3, 9, 27, 81, ?",["162","189","243","324"],"243"],
-
-["A man has 4 daughters. Each daughter has one brother. How many children?",["4","5","8","9"],"5"],
-
-["If you have 10 candles and 2 go out, how many candles remain?",["2","8","10","12"],"10"],
-
-["Which number is missing: 4, 9, 16, 25, ?",["30","32","36","49"],"36"],
-
-["A doctor gives you 3 pills and says take one every 30 minutes. How long until all are taken?",["30 minutes","60 minutes","90 minutes","120 minutes"],"60 minutes"],
-
-["What comes next: 100, 90, 81, 73, 66, ?",["58","60","61","62"],"60"],
-
-["A plane crashes on a border. Where do they bury the survivors?",["North side","South side","Neither","At the airport"],"Neither"]
-
+const categories=[
+{id:"sports",icon:"🏅",en:"Sports Quiz",ar:"أسئلة رياضية",desc:"Sport rules, records and champions",dar:"قوانين الرياضة والبطولات والأبطال"},
+{id:"general",icon:"🌍",en:"General Knowledge",ar:"معلومات عامة",desc:"Science, nature and everyday facts",dar:"علوم وطبيعة ومعلومات متنوعة"},
+{id:"logic",icon:"🧩",en:"Logic Master",ar:"ألغاز المنطق",desc:"Think carefully before you choose",dar:"فكّر جيداً قبل اختيار الإجابة"},
+{id:"math",icon:"➗",en:"Math Challenge",ar:"تحدي الرياضيات",desc:"Numbers, patterns and calculations",dar:"أرقام وأنماط وعمليات حسابية"},
+{id:"geo",icon:"🗺️",en:"History & Geography",ar:"تاريخ وجغرافيا",desc:"Places, events and world history",dar:"بلدان وأحداث وتاريخ العالم"},
+{id:"movies",icon:"🎬",en:"Movies & Entertainment",ar:"أفلام وترفيه",desc:"Cinema, music and pop culture",dar:"سينما وموسيقى وثقافة عامة"},
+{id:"odd",icon:"🔎",en:"Find the Odd One",ar:"اكتشف المختلف",desc:"Spot the item that does not belong",dar:"اكتشف العنصر الذي لا ينتمي للمجموعة"},
+{id:"memory",icon:"🧠",en:"Memory Challenge",ar:"تحدي الذاكرة",desc:"Remember sequences and details",dar:"اختبر ذاكرتك وتسلسل المعلومات"}
 ];
-
-const math=[
-
-["18 × 7",["116","126","136","146"],"126"],
-
-["144 ÷ 12",["10","11","12","14"],"12"],
-
-["25% of 240",["40","50","60","80"],"60"],
-
-["17 × 9",["143","153","163","173"],"153"],
-
-["225 ÷ 15",["12","13","15","18"],"15"],
-
-["36 + 48 ÷ 6",["14","44","84","42"],"44"],
-
-["13²",["156","169","179","196"],"169"],
-
-["15% of 200",["20","25","30","35"],"30"],
-
-["7 × 8 + 12",["56","64","68","72"],"68"],
-
-["144 ÷ 9",["14","15","16","18"],"16"],
-
-["What is 3/4 of 80?",["40","50","60","70"],"60"],
-
-["19 × 11",["199","209","219","229"],"209"],
-
-["√196",["12","13","14","16"],"14"],
-
-["250 - 35 × 4",["100","110","120","140"],"110"],
-
-["What is 2.5 × 16?",["30","35","40","45"],"40"],
-
-["18% of 150",["18","24","27","30"],"27"],
-
-["What is 5³?",["25","75","100","125"],"125"],
-
-["420 ÷ 14",["20","25","30","35"],"30"],
-
-["What is 2/5 of 175?",["60","65","70","75"],"70"],
-
-["48 × 12",["556","566","576","586"],"576"]
-
-];
-
-const pictures=[
-
-["🌙 + 🌧️ = ?",["Sunshine","Moonlight","Rainbow","Snow"],"Moonlight"],
-
-["🔥 + 🐶 = ?",["Hotdog","Fireman","Doghouse","Wolf"],"Hotdog"],
-
-["🌳 + 🍎 = ?",["Pineapple","Apple tree","Forest","Fruit salad"],"Apple tree"],
-
-["⭐ + 🐟 = ?",["Starfish","Goldfish","Seahorse","Shark"],"Starfish"],
-
-["🌈 + 🐍 = ?",["Rainbow snake","Colorful worm","Dragon","Lizard"],"Rainbow snake"],
-
-["🧊 + 🍦 = ?",["Ice cream","Milkshake","Snowman","Cake"],"Ice cream"],
-
-["🐴 + 👞 = ?",["Horsepower","Horseshoe","Cowboy","Stable"],"Horseshoe"],
-
-["🌻 + 🌞 = ?",["Sunflower","Moonflower","Sunset","Garden"],"Sunflower"],
-
-["🦷 + 🪥 = ?",["Doctor","Toothbrush","Dentist","Smile"],"Dentist"],
-
-["🐝 + 🧑‍🍳 = ?",["Beehive","Honey","Beekeeper","Butterfly"],"Beekeeper"],
-
-["📚 + 🐛 = ?",["Bookworm","Library","Caterpillar","Teacher"],"Bookworm"],
-
-["🌧️ + 🧥 = ?",["Raincoat","Umbrella","Winter","Storm"],"Raincoat"],
-
-["🦶 + ⚽ = ?",["Football","Basketball","Tennis","Running"],"Football"],
-
-["🍳 + 🥚 = ?",["Breakfast","Omelette","Kitchen","Chicken"],"Omelette"],
-
-["🐱 + 🐟 = ?",["Catfish","Kitten","Goldfish","Shark"],"Catfish"],
-
-["🌍 + 🪱 = ?",["Earthworm","Snake","Garden","Soil"],"Earthworm"],
-
-["☀️ + 🕶️ = ?",["Night","Sunglasses","Summer","Stars"],"Sunglasses"],
-
-["🧠 + 🌩️ = ?",["Brainstorm","Thunder","Memory","Lightning"],"Brainstorm"],
-
-["🦋 + 🏠 = ?",["Butterfly house","Cocoon","Garden","Insect"],"Cocoon"],
-
-["❄️ + 👨 = ?",["Snowman","Ice king","Winter","Mountain"],"Snowman"]
-
-];
-
-const memoryPatterns=[
-
-["3 - 8 - 1 - 6 - 4",["3-8-1-6-4","3-8-6-1-4","3-1-8-6-4","8-3-1-6-4"],"3-8-1-6-4"],
-
-["7 - 2 - 9 - 5 - 1 - 8",["7-2-9-5-1-8","7-9-2-5-1-8","7-2-9-1-5-8","2-7-9-5-1-8"],"7-2-9-5-1-8"],
-
-["4 - 1 - 8 - 3 - 9 - 2",["4-1-8-3-9-2","4-8-1-3-9-2","4-1-8-9-3-2","1-4-8-3-9-2"],"4-1-8-3-9-2"],
-
-["6 - 2 - 5 - 9 - 1 - 7 - 3",["6-2-5-9-1-7-3","6-5-2-9-1-7-3","6-2-5-1-9-7-3","2-6-5-9-1-7-3"],"6-2-5-9-1-7-3"],
-
-["8 - 3 - 1 - 7 - 4 - 9 - 2",["8-3-1-7-4-9-2","8-1-3-7-4-9-2","8-3-1-4-7-9-2","3-8-1-7-4-9-2"],"8-3-1-7-4-9-2"],
-
-["5 - 9 - 2 - 6 - 1 - 8 - 4 - 3",["5-9-2-6-1-8-4-3","5-2-9-6-1-8-4-3","5-9-2-1-6-8-4-3","9-5-2-6-1-8-4-3"],"5-9-2-6-1-8-4-3"],
-
-["1 - 7 - 4 - 9 - 2 - 6 - 8 - 3",["1-7-4-9-2-6-8-3","1-4-7-9-2-6-8-3","1-7-4-2-9-6-8-3","7-1-4-9-2-6-8-3"],"1-7-4-9-2-6-8-3"],
-
-["9 - 2 - 5 - 1 - 8 - 3 - 6 - 4",["9-2-5-1-8-3-6-4","9-5-2-1-8-3-6-4","9-2-5-8-1-3-6-4","2-9-5-1-8-3-6-4"],"9-2-5-1-8-3-6-4"],
-
-["2 - 8 - 4 - 1 - 7 - 3 - 9 - 5 - 6",["2-8-4-1-7-3-9-5-6","2-4-8-1-7-3-9-5-6","2-8-4-7-1-3-9-5-6","8-2-4-1-7-3-9-5-6"],"2-8-4-1-7-3-9-5-6"],
-
-["6 - 1 - 9 - 3 - 7 - 2 - 5 - 8 - 4",["6-1-9-3-7-2-5-8-4","6-9-1-3-7-2-5-8-4","6-1-9-7-3-2-5-8-4","1-6-9-3-7-2-5-8-4"],"6-1-9-3-7-2-5-8-4"],
-
-["4 - 9 - 2 - 7 - 1 - 5 - 8 - 3 - 6",["4-9-2-7-1-5-8-3-6","4-2-9-7-1-5-8-3-6","4-9-2-1-7-5-8-3-6","9-4-2-7-1-5-8-3-6"],"4-9-2-7-1-5-8-3-6"],
-
-["7 - 3 - 8 - 1 - 6 - 4 - 9 - 2 - 5",["7-3-8-1-6-4-9-2-5","7-8-3-1-6-4-9-2-5","7-3-8-6-1-4-9-2-5","3-7-8-1-6-4-9-2-5"],"7-3-8-1-6-4-9-2-5"],
-
-["1 - 5 - 9 - 2 - 6 - 3 - 8 - 4 - 7",["1-5-9-2-6-3-8-4-7","1-9-5-2-6-3-8-4-7","1-5-9-6-2-3-8-4-7","5-1-9-2-6-3-8-4-7"],"1-5-9-2-6-3-8-4-7"],
-
-["8 - 4 - 1 - 6 - 3 - 9 - 2 - 5 - 7",["8-4-1-6-3-9-2-5-7","8-1-4-6-3-9-2-5-7","8-4-1-3-6-9-2-5-7","4-8-1-6-3-9-2-5-7"],"8-4-1-6-3-9-2-5-7"],
-
-["3 - 9 - 5 - 1 - 7 - 2 - 8 - 6 - 4",["3-9-5-1-7-2-8-6-4","3-5-9-1-7-2-8-6-4","3-9-5-7-1-2-8-6-4","9-3-5-1-7-2-8-6-4"],"3-9-5-1-7-2-8-6-4"],
-
-["2 - 6 - 1 - 8 - 4 - 9 - 3 - 7 - 5",["2-6-1-8-4-9-3-7-5","2-1-6-8-4-9-3-7-5","2-6-1-4-8-9-3-7-5","6-2-1-8-4-9-3-7-5"],"2-6-1-8-4-9-3-7-5"],
-
-["9 - 4 - 7 - 2 - 5 - 1 - 8 - 3 - 6",["9-4-7-2-5-1-8-3-6","9-7-4-2-5-1-8-3-6","9-4-7-5-2-1-8-3-6","4-9-7-2-5-1-8-3-6"],"9-4-7-2-5-1-8-3-6"],
-
-["5 - 2 - 8 - 4 - 1 - 9 - 6 - 3 - 7",["5-2-8-4-1-9-6-3-7","5-8-2-4-1-9-6-3-7","5-2-8-1-4-9-6-3-7","2-5-8-4-1-9-6-3-7"],"5-2-8-4-1-9-6-3-7"],
-
-["1 - 8 - 3 - 6 - 2 - 9 - 4 - 7 - 5",["1-8-3-6-2-9-4-7-5","1-3-8-6-2-9-4-7-5","1-8-3-2-6-9-4-7-5","8-1-3-6-2-9-4-7-5"],"1-8-3-6-2-9-4-7-5"],
-
-["6 - 3 - 9 - 1 - 5 - 8 - 2 - 4 - 7",["6-3-9-1-5-8-2-4-7","6-9-3-1-5-8-2-4-7","6-3-9-5-1-8-2-4-7","3-6-9-1-5-8-2-4-7"],"6-3-9-1-5-8-2-4-7"]
-
-];
-
-const oddPairs=[
-
-["●","○"],["▲","△"],["■","□"],["◆","◇"],
-
-["★","☆"],["♥","♡"],["⬟","⬡"],["◉","◎"],
-
-["✚","✖"],["⬤","⚫"],["◼","◻"],["🔴","🟠"],
-
-["🟦","🟪"],["🔺","🔻"],["🌕","🌖"],["☀️","🌙"],
-
-["🐱","🐶"],["🍎","🍐"],["🚗","🚕"],["♠️","♣️"]
-
-];
-
-function shuffle(arr){
-
-return [...arr].sort(()=>Math.random()-.5);
-
-}
-
-function startGame(name){
-
-clearInterval(timerInterval);
-
-clearTimeout(memoryTimeout);
-
-currentGame=name;
-
-questionIndex=0;
-
-score=0;
-
-document.getElementById("score").textContent=score;
-
-document.getElementById("menu").hidden=true;
-
-document.getElementById("gameArea").hidden=false;
-
-document.getElementById("oddGrid").innerHTML="";
-
-document.getElementById("answers").innerHTML="";
-
-document.getElementById("message").textContent="";
-
-document.getElementById("nextButton").hidden=true;
-
-const names={
-
-odd:"🔍 Find the Odd One",
-
-memory:"🧠 Memory Challenge",
-
-math:"⚡ Math Speed",
-
-logic:"💡 Logic Master",
-
-picture:"🖼️ Picture Riddles"
-
+// Each entry: [English question, Arabic question, English choices, Arabic choices, correct index]
+const Q={
+sports:[
+["How many players does one soccer team have on the field?","كم لاعباً يضم فريق كرة القدم داخل الملعب؟",["9","10","11","12"],["9","10","11","12"],2],
+["How long is a standard football match, excluding added time?","ما مدة مباراة كرة القدم الأساسية دون الوقت بدل الضائع؟",["80 minutes","90 minutes","100 minutes","120 minutes"],["80 دقيقة","90 دقيقة","100 دقيقة","120 دقيقة"],1],
+["In tennis, what score comes after 30–30?","في التنس، ما النتيجة التي تأتي بعد 30–30؟",["40–30","30–40","Deuce","Game"],0],
+["Which country won the first FIFA World Cup in 1930?","أي دولة فازت بأول كأس عالم لكرة القدم عام 1930؟",["Brazil","Italy","Uruguay","Argentina"],["البرازيل","إيطاليا","الأوروغواي","الأرجنتين"],2],
+["How many rings are on the Olympic symbol?","كم حلقة في الشعار الأولمبي؟",["4","5","6","7"],["4","5","6","7"],1],
+["Which sport uses a shuttlecock?","أي رياضة تستخدم الريشة؟",["Squash","Badminton","Tennis","Table tennis"],["الاسكواش","الريشة الطائرة","التنس","تنس الطاولة"],1],
+["How many points is a basketball free throw worth?","كم نقطة تساوي الرمية الحرة في كرة السلة؟",["1","2","3","4"],["1","2","3","4"],0],
+["What is the maximum score with one dart using a triple 20?","ما أعلى نتيجة يمكن تسجيلها بسهم واحد عند إصابة الثلاثية 20؟",["20","40","60","100"],["20","40","60","100"],2],
+["Which surface is traditionally used at Wimbledon?","ما نوع الأرضية التقليدية في بطولة ويمبلدون؟",["Clay","Grass","Hard court","Carpet"],["ترابية","عشبية","صلبة","سجاد"],1],
+["How many minutes are in a standard rugby union half?","كم دقيقة في شوط الرجبي يونيون؟",["30","35","40","45"],["30","35","40","45"],2],
+["Which country is strongly associated with sumo wrestling?","أي دولة تشتهر برياضة مصارعة السومو؟",["China","Japan","Thailand","Mongolia"],["الصين","اليابان","تايلاند","منغوليا"],1],
+["In volleyball, how many touches may a team make before returning the ball?","في الكرة الطائرة، كم لمسة مسموحة للفريق قبل إعادة الكرة؟",["2","3","4","5"],["2","3","4","5"],1],
+["What color jersey is worn by the Tour de France leader?","ما لون القميص الذي يرتديه متصدر طواف فرنسا؟",["Green","White","Yellow","Red"],["أخضر","أبيض","أصفر","أحمر"],2],
+["How many bases are on a baseball diamond?","كم قاعدة في ملعب البيسبول؟",["3","4","5","6"],["3","4","5","6"],1],
+["Which sport awards the Stanley Cup?","في أي رياضة تُمنح كأس ستانلي؟",["Basketball","Ice hockey","Baseball","Golf"],["كرة السلة","هوكي الجليد","البيسبول","الغولف"],1],
+["What is the name of the area where a boxer fights?","ما اسم الحلبة التي يتنافس فيها الملاكمون؟",["Court","Ring","Track","Pitch"],["ملعب","حلبة","مضمار","ساحة"],1],
+["How many holes are in a standard round of golf?","كم حفرة في جولة الغولف القياسية؟",["9","12","18","21"],["9","12","18","21"],2],
+["Which nation hosted the 2016 Summer Olympics?","أي دولة استضافت الألعاب الأولمبية الصيفية عام 2016؟",["China","Brazil","UK","Greece"],["الصين","البرازيل","بريطانيا","اليونان"],1],
+["In football, what does a hat-trick mean?","ماذا تعني الهاتريك في كرة القدم؟",["Two goals","Three goals by one player","Three assists","A clean sheet"],["هدفان","ثلاثة أهداف للاعب واحد","ثلاث تمريرات حاسمة","شباك نظيفة"],1],
+["Which athletics event includes running, jumping and throwing disciplines?","أي مسابقة ألعاب قوى تجمع الجري والقفز والرمي؟",["Decathlon","Marathon","Relay","Hurdles"],["العشاري","الماراثون","التتابع","الحواجز"],0]
+],
+general:[
+["Which planet is known as the Red Planet?","أي كوكب يُعرف بالكوكب الأحمر؟",["Venus","Mars","Jupiter","Mercury"],["الزهرة","المريخ","المشتري","عطارد"],1],
+["What is the chemical symbol for gold?","ما الرمز الكيميائي للذهب؟",["Ag","Go","Au","Gd"],["Ag","Go","Au","Gd"],2],
+["Which gas do plants absorb during photosynthesis?","أي غاز تمتصه النباتات أثناء البناء الضوئي؟",["Oxygen","Nitrogen","Carbon dioxide","Hydrogen"],["الأكسجين","النيتروجين","ثاني أكسيد الكربون","الهيدروجين"],2],
+["What is the largest mammal on Earth?","ما أكبر حيوان ثديي على الأرض؟",["African elephant","Blue whale","Giraffe","Orca"],["الفيل الأفريقي","الحوت الأزرق","الزرافة","الأوركا"],1],
+["How many sides does a hexagon have?","كم ضلعاً للشكل السداسي؟",["5","6","7","8"],["5","6","7","8"],1],
+["Which organ pumps blood around the human body?","أي عضو يضخ الدم في جسم الإنسان؟",["Lungs","Liver","Heart","Kidneys"],["الرئتان","الكبد","القلب","الكليتان"],2],
+["At what temperature does water freeze at sea level?","عند أي درجة يتجمد الماء عند مستوى سطح البحر؟",["0°C","10°C","32°C","100°C"],["0 مئوية","10 مئوية","32 مئوية","100 مئوية"],0],
+["Which metal is liquid at ordinary room temperature?","أي معدن يكون سائلاً في درجة حرارة الغرفة؟",["Iron","Mercury","Copper","Aluminium"],["الحديد","الزئبق","النحاس","الألمنيوم"],1],
+["What is the hardest naturally occurring mineral?","ما أصلب معدن طبيعي معروف؟",["Quartz","Diamond","Topaz","Granite"],["الكوارتز","الألماس","التوباز","الغرانيت"],1],
+["How many bones are usually in an adult human body?","كم عظمة توجد عادة في جسم الإنسان البالغ؟",["186","206","226","246"],["186","206","226","246"],1],
+["Which part of the cell contains most genetic material?","أي جزء من الخلية يحتوي معظم المادة الوراثية؟",["Nucleus","Membrane","Cytoplasm","Ribosome"],["النواة","الغشاء","السيتوبلازم","الريبوسوم"],0],
+["What is the largest ocean?","ما أكبر محيط في العالم؟",["Atlantic","Indian","Arctic","Pacific"],["الأطلسي","الهندي","المتجمد الشمالي","الهادئ"],3],
+["Which vitamin is produced in skin with sunlight exposure?","أي فيتامين ينتجه الجلد عند التعرض لأشعة الشمس؟",["A","B12","C","D"],["A","B12","C","D"],3],
+["What is the approximate speed of light in vacuum?","ما السرعة التقريبية للضوء في الفراغ؟",["30,000 km/s","150,000 km/s","300,000 km/s","1 million km/s"],["30 ألف كم/ث","150 ألف كم/ث","300 ألف كم/ث","مليون كم/ث"],2],
+["Which blood cells help fight infections?","أي خلايا الدم تساعد على مقاومة العدوى؟",["Red cells","White cells","Platelets","Plasma"],["الحمراء","البيضاء","الصفائح","البلازما"],1],
+["What is the main language spoken in Brazil?","ما اللغة الرئيسية المستخدمة في البرازيل؟",["Spanish","Portuguese","French","English"],["الإسبانية","البرتغالية","الفرنسية","الإنكليزية"],1],
+["Which instrument measures air pressure?","أي أداة تقيس الضغط الجوي؟",["Thermometer","Barometer","Hygrometer","Compass"],["مقياس الحرارة","البارومتر","مقياس الرطوبة","البوصلة"],1],
+["What is the smallest prime number?","ما أصغر عدد أولي؟",["0","1","2","3"],["0","1","2","3"],2],
+["Which animal is known for changing its skin color?","أي حيوان يشتهر بتغيير لون جلده؟",["Camel","Chameleon","Panda","Penguin"],["الجمل","الحرباء","الباندا","البطريق"],1],
+["How many degrees are in a right angle?","كم درجة في الزاوية القائمة؟",["45","60","90","180"],["45","60","90","180"],2]
+],
+logic:[
+["A farmer has 17 sheep. All but 9 run away. How many remain?","لدى مزارع 17 خروفاً، هربت كلها ما عدا 9. كم بقي؟",["8","9","17","26"],["8","9","17","26"],1],
+["What comes next: 2, 6, 12, 20, 30, ...?","ما العدد التالي: 2، 6، 12، 20، 30، ...؟",["36","40","42","44"],["36","40","42","44"],2],
+["A clock takes 5 seconds to strike 6 times. How long for 12 strikes?","ساعة تدق 6 دقات خلال 5 ثوانٍ. كم تحتاج لـ12 دقة؟",["10 seconds","11 seconds","12 seconds","15 seconds"],["10 ثوانٍ","11 ثانية","12 ثانية","15 ثانية"],1],
+["You pass the person in second place in a race. What place are you now?","تجاوزت المتسابق صاحب المركز الثاني. ما مركزك الآن؟",["First","Second","Third","Fourth"],["الأول","الثاني","الثالث","الرابع"],1],
+["A is taller than B. B is taller than C. Who is shortest?","أطول من ب، وب أطول من ج. من الأقصر؟",["A","B","C","Cannot know"],["أ","ب","ج","لا يمكن معرفة ذلك"],2],
+["Which number does not belong: 4, 9, 16, 20, 25?","أي عدد لا ينتمي: 4، 9، 16، 20، 25؟",["4","9","20","25"],["4","9","20","25"],2],
+["If all Bloops are Razzies and all Razzies are Lazzies, are all Bloops Lazzies?","إذا كانت كل بلووبس من رازّيز وكل رازّيز من لازّيز، فهل كل بلووبس لازّيز؟",["Yes","No","Only some","Cannot know"],["نعم","لا","بعضها فقط","لا يمكن معرفة ذلك"],0],
+["A drawer has 5 black and 5 white socks. How many must you take in the dark to guarantee a matching pair?","درج فيه 5 جوارب سوداء و5 بيضاء. كم جورباً تسحب في الظلام لضمان زوج متشابه؟",["2","3","5","6"],["2","3","5","6"],1],
+["What has keys but cannot open locks?","ما الشيء الذي له مفاتيح لكنه لا يفتح الأقفال؟",["A map","A piano","A clock","A book"],["خريطة","بيانو","ساعة","كتاب"],1],
+["If yesterday was Monday, what day is the day after tomorrow?","إذا كان أمس الاثنين، فما اليوم الذي يلي الغد؟",["Tuesday","Wednesday","Thursday","Friday"],["الثلاثاء","الأربعاء","الخميس","الجمعة"],2],
+["A dozen eggs cost 12 coins. How much do 3 eggs cost at the same rate?","دزينة بيض ثمنها 12 قطعة نقدية. كم ثمن 3 بيضات بالسعر نفسه؟",["2","3","4","6"],["2","3","4","6"],1],
+["Which is heavier: a kilogram of iron or a kilogram of cotton?","أيهما أثقل: كيلوغرام حديد أم كيلوغرام قطن؟",["Iron","Cotton","Same weight","Depends on size"],["الحديد","القطن","الوزن نفسه","حسب الحجم"],2],
+["A number doubled then increased by 6 equals 20. What is it?","عدد ضُرب باثنين ثم أضيف إليه 6 فأصبح 20. ما هو؟",["6","7","8","9"],["6","7","8","9"],2],
+["If 5 machines make 5 items in 5 minutes, how long do 100 machines take to make 100 items?","إذا صنعت 5 آلات 5 قطع خلال 5 دقائق، فكم تحتاج 100 آلة لصنع 100 قطعة؟",["5 minutes","20 minutes","100 minutes","500 minutes"],["5 دقائق","20 دقيقة","100 دقيقة","500 دقيقة"],0],
+["Which word becomes shorter when you add two letters?","أي كلمة تصبح أقصر عندما تضيف إليها حرفين؟",["Short","Small","Tiny","Brief"],["Short","Small","Tiny","Brief"],0],
+["There are 3 apples and you take away 2. How many do you have?","هناك 3 تفاحات وأخذت اثنتين. كم تفاحة أصبحت معك؟",["1","2","3","5"],["1","2","3","5"],1],
+["What comes next: 1, 1, 2, 3, 5, 8, ...?","ما التالي: 1، 1، 2، 3، 5، 8، ...؟",["11","12","13","15"],["11","12","13","15"],2],
+["A father is 4 times his son's age. In 20 years he will be twice his son's age. How old is the son now?","عمر الأب أربعة أضعاف عمر ابنه. بعد 20 سنة سيصبح ضعفي عمره. كم عمر الابن الآن؟",["5","10","15","20"],["5","10","15","20"],1],
+["You have one match and enter a dark room with a candle, lamp and fireplace. What do you light first?","معك عود ثقاب واحد ودخلت غرفة مظلمة فيها شمعة ومصباح ومدفأة. ماذا تشعل أولاً؟",["Candle","Lamp","Fireplace","The match"],["الشمعة","المصباح","المدفأة","عود الثقاب"],3],
+["If some cats are black and all black things are dark, what must be true?","إذا كان بعض القطط سوداء وكل شيء أسود داكن، فما الذي يجب أن يكون صحيحاً؟",["All cats are dark","Some cats are dark","No cats are dark","All dark things are cats"],["كل القطط داكنة","بعض القطط داكنة","لا قطط داكنة","كل الأشياء الداكنة قطط"],1]
+],
+math:[
+["What is 18 × 7?","كم حاصل 18 × 7؟",["116","126","136","146"],["116","126","136","146"],1],
+["What is 15% of 200?","كم يساوي 15٪ من 200؟",["15","20","30","35"],["15","20","30","35"],2],
+["What is 3/4 of 64?","كم يساوي ثلاثة أرباع 64؟",["16","32","48","56"],["16","32","48","56"],2],
+["Solve: 144 ÷ 12 + 8","احسب: 144 ÷ 12 + 8",["18","20","22","24"],["18","20","22","24"],1],
+["What is the square of 13?","ما مربع العدد 13؟",["156","169","179","196"],["156","169","179","196"],1],
+["A product costs 80 after a 20% discount. What was its original price?","سعر سلعة بعد خصم 20٪ هو 80. ما سعرها الأصلي؟",["90","96","100","120"],["90","96","100","120"],2],
+["What is the next multiple of 7 after 91?","ما مضاعف 7 التالي بعد 91؟",["96","98","100","105"],["96","98","100","105"],1],
+["What is 2.5 × 16?","كم حاصل 2.5 × 16؟",["30","35","40","45"],["30","35","40","45"],2],
+["If x + 17 = 42, what is x?","إذا كان x + 17 = 42، فما قيمة x؟",["15","25","35","59"],["15","25","35","59"],1],
+["What is the perimeter of a square with side 9 cm?","ما محيط مربع طول ضلعه 9 سم؟",["18 cm","27 cm","36 cm","81 cm"],["18 سم","27 سم","36 سم","81 سم"],2],
+["What is 0.6 expressed as a percentage?","كيف نعبّر عن 0.6 كنسبة مئوية؟",["6%","16%","60%","600%"],["6٪","16٪","60٪","600٪"],2],
+["What is the average of 6, 10, 14 and 18?","ما متوسط الأعداد 6 و10 و14 و18؟",["10","11","12","13"],["10","11","12","13"],2],
+["A car travels 150 km in 2.5 hours. What is its average speed?","قطعت سيارة 150 كم خلال ساعتين ونصف. ما متوسط سرعتها؟",["50 km/h","55 km/h","60 km/h","75 km/h"],["50 كم/س","55 كم/س","60 كم/س","75 كم/س"],2],
+["What is 5³?","ما قيمة 5 أس 3؟",["15","25","75","125"],["15","25","75","125"],3],
+["Simplify the ratio 24:36.","بسّط النسبة 24 إلى 36.",["2:3","3:4","4:5","6:9"],["2:3","3:4","4:5","6:9"],0],
+["What is 7/8 of 64?","كم يساوي 7/8 من 64؟",["48","52","56","60"],["48","52","56","60"],2],
+["A triangle has angles 50° and 60°. What is the third angle?","مثلث زاويتاه 50 و60 درجة. كم قياس الزاوية الثالثة؟",["60°","70°","80°","90°"],["60°","70°","80°","90°"],1],
+["What is the least common multiple of 6 and 8?","ما المضاعف المشترك الأصغر للعددين 6 و8؟",["12","18","24","48"],["12","18","24","48"],2],
+["If 4 notebooks cost 18, how much do 10 cost at the same rate?","إذا كان ثمن 4 دفاتر 18، فكم ثمن 10 دفاتر بالسعر نفسه؟",["36","40","45","54"],["36","40","45","54"],2],
+["What is √169?","ما الجذر التربيعي للعدد 169؟",["11","12","13","14"],["11","12","13","14"],2]
+],
+geo:[
+["What is the capital of Australia?","ما عاصمة أستراليا؟",["Sydney","Melbourne","Canberra","Perth"],["سيدني","ملبورن","كانبيرا","بيرث"],2],
+["Which river flows through Egypt?","أي نهر يمر عبر مصر؟",["Amazon","Nile","Danube","Yangtze"],["الأمازون","النيل","الدانوب","يانغتسي"],1],
+["In which year did World War II end?","في أي عام انتهت الحرب العالمية الثانية؟",["1943","1944","1945","1946"],["1943","1944","1945","1946"],2],
+["Which is the largest hot desert?","ما أكبر صحراء حارة في العالم؟",["Gobi","Sahara","Arabian","Kalahari"],["غوبي","الصحراء الكبرى","الصحراء العربية","كالهاري"],1],
+["The ancient city of Petra is in which country?","في أي دولة تقع مدينة البتراء الأثرية؟",["Syria","Jordan","Lebanon","Iraq"],["سوريا","الأردن","لبنان","العراق"],1],
+["Which continent has the most countries?","أي قارة تضم أكبر عدد من الدول؟",["Asia","Europe","Africa","South America"],["آسيا","أوروبا","أفريقيا","أمريكا الجنوبية"],2],
+["What is the capital of Japan?","ما عاصمة اليابان؟",["Kyoto","Osaka","Tokyo","Hiroshima"],["كيوتو","أوساكا","طوكيو","هيروشيما"],2],
+["Which wall divided Berlin during the Cold War?","ما الجدار الذي قسم برلين خلال الحرب الباردة؟",["Iron Wall","Berlin Wall","Hadrian's Wall","Great Wall"],["الجدار الحديدي","جدار برلين","سور هادريان","سور الصين"],1],
+["Which empire built Machu Picchu?","أي إمبراطورية بنت ماتشو بيتشو؟",["Maya","Aztec","Inca","Roman"],["المايا","الأزتك","الإنكا","الرومانية"],2],
+["Mount Kilimanjaro is in which country?","في أي دولة يقع جبل كليمنجارو؟",["Kenya","Tanzania","Uganda","Ethiopia"],["كينيا","تنزانيا","أوغندا","إثيوبيا"],1],
+["Which sea lies between Europe and Africa?","أي بحر يقع بين أوروبا وأفريقيا؟",["Black Sea","Red Sea","Mediterranean Sea","Baltic Sea"],["البحر الأسود","البحر الأحمر","البحر المتوسط","بحر البلطيق"],2],
+["Who was the first person to walk on the Moon?","من أول إنسان مشى على سطح القمر؟",["Yuri Gagarin","Neil Armstrong","Buzz Aldrin","John Glenn"],["يوري غاغارين","نيل أرمسترونغ","باز ألدرين","جون غلين"],1],
+["Which country gifted the Statue of Liberty to the United States?","أي دولة أهدت تمثال الحرية للولايات المتحدة؟",["France","Spain","Italy","Canada"],["فرنسا","إسبانيا","إيطاليا","كندا"],0],
+["What is the world's highest mountain above sea level?","ما أعلى جبل في العالم فوق مستوى سطح البحر؟",["K2","Everest","Kangchenjunga","Denali"],["كي 2","إيفرست","كانغشينجونغا","دينالي"],1],
+["The Renaissance began in which country?","في أي دولة بدأت النهضة الأوروبية؟",["France","Italy","Germany","England"],["فرنسا","إيطاليا","ألمانيا","إنجلترا"],1],
+["Which strait separates Asia and North America?","أي مضيق يفصل آسيا عن أمريكا الشمالية؟",["Gibraltar","Bering","Hormuz","Malacca"],["جبل طارق","بيرينغ","هرمز","ملقا"],1],
+["Which ancient civilization developed cuneiform writing?","أي حضارة قديمة طورت الكتابة المسمارية؟",["Sumerians","Romans","Phoenicians","Greeks"],["السومريون","الرومان","الفينيقيون","اليونان"],0],
+["What is the capital of Canada?","ما عاصمة كندا؟",["Toronto","Vancouver","Ottawa","Montreal"],["تورونتو","فانكوفر","أوتاوا","مونتريال"],2],
+["Which ocean is east of Africa?","أي محيط يقع شرق أفريقيا؟",["Atlantic","Pacific","Indian","Arctic"],["الأطلسي","الهادئ","الهندي","المتجمد الشمالي"],2],
+["The Treaty of Versailles was signed after which war?","وُقعت معاهدة فرساي بعد أي حرب؟",["World War I","World War II","Crimean War","Napoleonic Wars"],["الحرب العالمية الأولى","الحرب العالمية الثانية","حرب القرم","الحروب النابليونية"],0]
+],
+movies:[
+["Who directed the film Titanic (1997)?","من أخرج فيلم تايتانيك عام 1997؟",["Steven Spielberg","James Cameron","Ridley Scott","Peter Jackson"],["ستيفن سبيلبرغ","جيمس كاميرون","ريدلي سكوت","بيتر جاكسون"],1],
+["Which fictional city is Batman most associated with?","بأي مدينة خيالية يرتبط باتمان؟",["Metropolis","Gotham City","Star City","Central City"],["متروبوليس","غوثام","ستار سيتي","سنترال سيتي"],1],
+["What is the name of the snowman in Frozen?","ما اسم رجل الثلج في فيلم فروزن؟",["Sven","Olaf","Kristoff","Hans"],["سفين","أولاف","كريستوف","هانز"],1],
+["Which band released the album Abbey Road?","أي فرقة أصدرت ألبوم Abbey Road؟",["Queen","The Beatles","ABBA","Pink Floyd"],["كوين","البيتلز","آبا","بينك فلويد"],1],
+["Who played Jack in the 1997 film Titanic?","من أدى دور جاك في فيلم تايتانيك عام 1997؟",["Brad Pitt","Leonardo DiCaprio","Tom Cruise","Matt Damon"],["براد بيت","ليوناردو دي كابريو","توم كروز","مات ديمون"],1],
+["What is the name of the wizarding school in Harry Potter?","ما اسم مدرسة السحر في هاري بوتر؟",["Narnia","Hogwarts","Camelot","Nevermore"],["نارنيا","هوغوورتس","كاميلوت","نيفmore"],1],
+["Which animated film features the song 'Let It Go'?","أي فيلم رسوم متحركة يضم أغنية Let It Go؟",["Moana","Frozen","Tangled","Brave"],["موانا","فروزن","رابونزل","بريف"],1],
+["Who is the main space ranger in Toy Story?","من هو حارس الفضاء الرئيسي في فيلم توي ستوري؟",["Woody","Buzz Lightyear","Rex","Andy"],["وودي","باز يطير","ريكس","آندي"],1],
+["Which actor portrayed Iron Man in the Marvel films?","أي ممثل أدى شخصية آيرون مان في أفلام مارفل؟",["Chris Evans","Robert Downey Jr.","Chris Hemsworth","Mark Ruffalo"],["كريس إيفانز","روبرت داوني جونيور","كريس هيمسوورث","مارك روفالو"],1],
+["What is the name of the kingdom in Black Panther?","ما اسم المملكة في فيلم بلاك بانثر؟",["Genovia","Wakanda","Asgard","Zamunda"],["جينوفيا","واكاندا","أسغارد","زاموندا"],1],
+["Which instrument has 88 keys in its standard form?","أي آلة موسيقية تضم 88 مفتاحاً بالشكل القياسي؟",["Violin","Piano","Flute","Guitar"],["الكمان","البيانو","الفلوت","الغيتار"],1],
+["Who sang the hit song 'Thriller'?","من غنى الأغنية الشهيرة Thriller؟",["Prince","Michael Jackson","Elvis Presley","Stevie Wonder"],["برنس","مايكل جاكسون","إلفيس بريسلي","ستيفي وندر"],1],
+["Which film series features the character Indiana Jones?","أي سلسلة أفلام تضم شخصية إنديانا جونز؟",["Star Wars","Indiana Jones","Jurassic Park","Rocky"],["حرب النجوم","إنديانا جونز","حديقة الديناصورات","روكي"],1],
+["What is the name of the coffee shop in Friends?","ما اسم المقهى في مسلسل Friends؟",["Central Perk","Monk's Café","MacLaren's","Luke's"],["سنترال بيرك","مونك كافيه","ماكلارينز","لوكز"],0],
+["Which country is the origin of anime as a modern medium?","في أي دولة نشأ الأنمي بصورته الحديثة؟",["China","Japan","South Korea","Thailand"],["الصين","اليابان","كوريا الجنوبية","تايلاند"],1],
+["Who created the character Sherlock Holmes?","من ابتكر شخصية شرلوك هولمز؟",["Agatha Christie","Arthur Conan Doyle","Charles Dickens","J.R.R. Tolkien"],["أغاثا كريستي","آرثر كونان دويل","تشارلز ديكنز","تولكين"],1],
+["Which movie features the quote 'May the Force be with you'?","أي فيلم اشتهر بعبارة May the Force be with you؟",["Star Wars","The Matrix","Avatar","Dune"],["حرب النجوم","ماتريكس","أفاتار","ديون"],0],
+["What is the name of the cowboy in Toy Story?","ما اسم راعي البقر في توي ستوري؟",["Buzz","Woody","Forky","Lotso"],["باز","وودي","فوركي","لوتسو"],1],
+["Which singer is known as the 'Queen of Pop'?","أي مغنية تُعرف بلقب ملكة البوب؟",["Adele","Madonna","Beyoncé","Rihanna"],["أديل","مادونا","بيونسيه","ريهانا"],1],
+["Which TV series features the fictional continent of Westeros?","أي مسلسل يضم قارة ويستروس الخيالية؟",["The Witcher","Game of Thrones","Vikings","The Crown"],["ذا ويتشر","صراع العروش","فايكنغز","ذا كراون"],1]
+],
+odd:[
+["Which one is not a planet?","أي واحد ليس كوكباً؟",["Mars","Venus","Moon","Saturn"],["المريخ","الزهرة","القمر","زحل"],2],
+["Which one is not a prime number?","أي عدد ليس أولياً؟",["13","17","21","29"],["13","17","21","29"],2],
+["Which one is not a mammal?","أي واحد ليس من الثدييات؟",["Dolphin","Bat","Penguin","Whale"],["الدلفين","الخفاش","البطريق","الحوت"],2],
+["Which one is not a programming language?","أي واحد ليس لغة برمجة؟",["Python","Java","HTML","Cobra"],["بايثون","جافا","HTML","كوبرا"],3],
+["Which one is not a continent?","أي واحد ليس قارة؟",["Africa","Europe","Greenland","Asia"],["أفريقيا","أوروبا","غرينلاند","آسيا"],2],
+["Which one is not a triangle type?","أي واحد ليس نوعاً من المثلثات؟",["Scalene","Isosceles","Equilateral","Rectangular prism"],["مختلف الأضلاع","متساوي الساقين","متساوي الأضلاع","منشور مستطيل"],3],
+["Which one is not a musical instrument?","أي واحد ليس آلة موسيقية؟",["Cello","Oboe","Harpsichord","Microscope"],["تشيلو","أوبوا","هاربسكورد","مجهر"],3],
+["Which one is not a chemical element?","أي واحد ليس عنصراً كيميائياً؟",["Neon","Argon","Bronze","Helium"],["نيون","أرغون","برونز","هيليوم"],2],
+["Which one is not a European capital?","أي واحدة ليست عاصمة أوروبية؟",["Lisbon","Prague","Milan","Oslo"],["لشبونة","براغ","ميلانو","أوسلو"],2],
+["Which one is not a state of matter in basic science?","أي واحد ليس من حالات المادة الأساسية؟",["Solid","Liquid","Gas","Wood"],["صلبة","سائلة","غازية","خشب"],3],
+["Which one is not a chess piece?","أي واحد ليس قطعة شطرنج؟",["Bishop","Knight","Rook","Joker"],["فيل","حصان","قلعة","جوكر"],3],
+["Which one is not a web browser?","أي واحد ليس متصفح إنترنت؟",["Firefox","Safari","Chrome","Linux"],["فايرفوكس","سفاري","كروم","لينكس"],3],
+["Which one is not a human sense?","أي واحد ليس من الحواس الخمس التقليدية؟",["Sight","Hearing","Balance","Taste"],["البصر","السمع","التوازن","التذوق"],2],
+["Which one is not a renewable energy source?","أي واحد ليس مصدراً متجدداً للطاقة؟",["Solar","Wind","Coal","Hydro"],["الشمس","الرياح","الفحم","المياه"],2],
+["Which one is not a 3D shape?","أي واحد ليس شكلاً ثلاثي الأبعاد؟",["Sphere","Cube","Cylinder","Circle"],["كرة","مكعب","أسطوانة","دائرة"],3],
+["Which one is not a bird?","أي واحد ليس طائراً؟",["Eagle","Ostrich","Bat","Falcon"],["نسر","نعامة","خفاش","صقر"],2],
+["Which one is not a unit of time?","أي واحد ليس وحدة زمن؟",["Second","Hour","Meter","Minute"],["ثانية","ساعة","متر","دقيقة"],2],
+["Which one is not a language?","أي واحد ليس لغة؟",["Arabic","Swahili","Mandarin","Sahara"],["العربية","السواحيلية","الماندرين","الصحراء"],3],
+["Which one is not a human organ?","أي واحد ليس عضواً في جسم الإنسان؟",["Lung","Kidney","Spleen","Granite"],["رئة","كلية","طحال","غرانيت"],3],
+["Which one is not a sport?","أي واحد ليس رياضة؟",["Fencing","Curling","Rowing","Origami"],["المبارزة","الكيرلنغ","التجديف","الأوريغامي"],3]
+],
+memory:[
+["Remember the sequence: 4 – 9 – 2 – 7. What was the third number?","تذكّر التسلسل: 4 – 9 – 2 – 7. ما الرقم الثالث؟",["4","9","2","7"],["4","9","2","7"],2],
+["Remember: RED, BLUE, GREEN, GOLD. Which word was second?","تذكّر: أحمر، أزرق، أخضر، ذهبي. ما اللون الثاني؟",["Red","Blue","Green","Gold"],["أحمر","أزرق","أخضر","ذهبي"],1],
+["Remember: 12, 5, 18, 3, 11. What was the last number?","تذكّر: 12، 5، 18، 3، 11. ما الرقم الأخير؟",["3","5","11","18"],["3","5","11","18"],2],
+["Remember: CAT, RIVER, STAR, BOOK. Which came before BOOK?","تذكّر: قطة، نهر، نجمة، كتاب. ماذا جاء قبل كتاب؟",["Cat","River","Star","Book"],["قطة","نهر","نجمة","كتاب"],2],
+["Remember: 8 – 1 – 6 – 4 – 9. What was the second number?","تذكّر: 8 – 1 – 6 – 4 – 9. ما الرقم الثاني؟",["8","1","6","4"],["8","1","6","4"],1],
+["Remember: CIRCLE, TRIANGLE, SQUARE, STAR. What was third?","تذكّر: دائرة، مثلث، مربع، نجمة. ما الشكل الثالث؟",["Circle","Triangle","Square","Star"],["دائرة","مثلث","مربع","نجمة"],2],
+["Remember: 21, 14, 7, 28. Which number was first?","تذكّر: 21، 14، 7، 28. ما الرقم الأول؟",["7","14","21","28"],["7","14","21","28"],2],
+["Remember: LEMON, APPLE, PEAR, PLUM. Which fruit was last?","تذكّر: ليمون، تفاح، إجاص، برقوق. ما الفاكهة الأخيرة؟",["Lemon","Apple","Pear","Plum"],["ليمون","تفاح","إجاص","برقوق"],3],
+["Remember: 3 – 6 – 12 – 24. What was the third number?","تذكّر: 3 – 6 – 12 – 24. ما الرقم الثالث؟",["3","6","12","24"],["3","6","12","24"],2],
+["Remember: NORTH, EAST, SOUTH, WEST. Which direction was first?","تذكّر: شمال، شرق، جنوب، غرب. ما الاتجاه الأول؟",["North","East","South","West"],["شمال","شرق","جنوب","غرب"],0],
+["Remember: 15, 2, 19, 8, 4. Which number was even and last?","تذكّر: 15، 2، 19، 8، 4. ما الرقم الزوجي الأخير؟",["2","19","8","4"],["2","19","8","4"],3],
+["Remember: BELL, CLOUD, KEY, TREE. Which word was third?","تذكّر: جرس، غيمة، مفتاح، شجرة. ما الكلمة الثالثة؟",["Bell","Cloud","Key","Tree"],["جرس","غيمة","مفتاح","شجرة"],2],
+["Remember: 31 – 13 – 7 – 22. What was the second number?","تذكّر: 31 – 13 – 7 – 22. ما الرقم الثاني؟",["31","13","7","22"],["31","13","7","22"],1],
+["Remember: SILVER, COPPER, IRON, GOLD. Which metal came first?","تذكّر: فضة، نحاس، حديد، ذهب. أي معدن جاء أولاً؟",["Silver","Copper","Iron","Gold"],["فضة","نحاس","حديد","ذهب"],0],
+["Remember: 5 – 5 – 2 – 9 – 1. How many times did 5 appear?","تذكّر: 5 – 5 – 2 – 9 – 1. كم مرة ظهر الرقم 5؟",["1","2","3","4"],["مرة","مرتان","3 مرات","4 مرات"],1],
+["Remember: DOG, FISH, BIRD, HORSE. Which animal came immediately after FISH?","تذكّر: كلب، سمكة، طائر، حصان. أي حيوان جاء بعد السمكة مباشرة؟",["Dog","Fish","Bird","Horse"],["كلب","سمكة","طائر","حصان"],2],
+["Remember: 40, 10, 30, 20. What was the smallest number?","تذكّر: 40، 10، 30، 20. ما أصغر رقم؟",["40","10","30","20"],["40","10","30","20"],1],
+["Remember: JAN, MAR, MAY, JUL. Which month abbreviation was second?","تذكّر: يناير، مارس، مايو، يوليو. ما الاختصار الثاني؟",["JAN","MAR","MAY","JUL"],["يناير","مارس","مايو","يوليو"],1],
+["Remember: 2 – 4 – 8 – 16 – 32. What was the fourth number?","تذكّر: 2 – 4 – 8 – 16 – 32. ما الرقم الرابع؟",["4","8","16","32"],["4","8","16","32"],2],
+["Remember: PINK, BLACK, WHITE, ORANGE. Which color was not listed?","تذكّر: وردي، أسود، أبيض، برتقالي. أي لون لم يرد؟",["Pink","Green","White","Orange"],["وردي","أخضر","أبيض","برتقالي"],1]
+]
 };
-
-document.getElementById("gameName").textContent=names[name];
-
-document.getElementById("timerBox").hidden=name!=="odd";
-
-nextQuestion();
-
-}
-
-function nextQuestion(){
-
-clearInterval(timerInterval);
-
-clearTimeout(memoryTimeout);
-
-answered=false;
-
-document.getElementById("message").textContent="";
-
-document.getElementById("nextButton").hidden=true;
-
-document.getElementById("oddGrid").innerHTML="";
-
-document.getElementById("answers").innerHTML="";
-
-if(questionIndex>=20){
-
-finishGame();
-
-return;
-
-}
-
-document.getElementById("level").textContent=questionIndex+1;
-
-document.getElementById("round").textContent=questionIndex+1;
-
-document.getElementById("progressBar").style.width=(questionIndex/20*100)+"%";
-
-let difficulty=questionIndex<7?"Medium":questionIndex<14?"Hard":"Expert";
-
-document.getElementById("difficulty").textContent=difficulty;
-
-if(currentGame==="odd")startOdd();
-
-if(currentGame==="memory")startMemory();
-
-if(currentGame==="math")showQuestion(math[questionIndex]);
-
-if(currentGame==="logic")showQuestion(logic[questionIndex]);
-
-if(currentGame==="picture")showQuestion(pictures[questionIndex]);
-
-}
-
-function showQuestion(q){
-
-document.getElementById("question").textContent=q[0];
-
-correctAnswer=q[2];
-
-shuffle(q[1]).forEach(x=>makeAnswer(x));
-
-}
-
-function makeAnswer(value){
-
-let btn=document.createElement("button");
-
-btn.className="answer";
-
-btn.textContent=value;
-
-btn.onclick=()=>checkAnswer(value);
-
-document.getElementById("answers").appendChild(btn);
-
-}
-
-function checkAnswer(value){
-
-if(answered)return;
-
-answered=true;
-
-document.querySelectorAll(".answer").forEach(b=>b.disabled=true);
-
-if(value===correctAnswer){
-
-let points=currentGame==="math"?15:10;
-
-score+=points;
-
-document.getElementById("message").textContent="✅ Correct! +"+points+" points";
-
-}else{
-
-document.getElementById("message").textContent="❌ Not quite! Correct answer: "+correctAnswer;
-
-}
-
-document.getElementById("score").textContent=score;
-
-questionIndex++;
-
-document.getElementById("nextButton").hidden=false;
-
-}
-
-function startMemory(){
-
-let q=memoryPatterns[questionIndex];
-
-correctAnswer=q[2];
-
-document.getElementById("question").textContent="Memorize this sequence!";
-
-document.getElementById("answers").innerHTML=
-
-"<h2 style='font-size:30px;color:#ffd166'>"+q[0]+"</h2><p class='small'>Remember the exact order!</p>";
-
-let seconds=questionIndex<7?4:questionIndex<14?3:2;
-
-memoryTimeout=setTimeout(()=>{
-
-document.getElementById("question").textContent="What was the exact sequence?";
-
-document.getElementById("answers").innerHTML="";
-
-shuffle(q[1]).forEach(x=>makeAnswer(x));
-
-},seconds*1000);
-
-}
-
-function startOdd(){
-
-let pair=oddPairs[questionIndex];
-
-let normal=pair[0];
-
-let different=pair[1];
-
-let size=questionIndex<5?3:questionIndex<12?4:questionIndex<17?5:6;
-
-let total=size*size;
-
-let target=Math.floor(Math.random()*total);
-
-document.getElementById("question").textContent="Find the one different symbol!";
-
-let grid=document.getElementById("oddGrid");
-
-grid.style.gridTemplateColumns="repeat("+size+",1fr)";
-
-for(let i=0;i<total;i++){
-
-let btn=document.createElement("button");
-
-btn.className="shape";
-
-btn.textContent=i===target?different:normal;
-
-btn.onclick=()=>{
-
-if(answered)return;
-
-answered=true;
-
-clearInterval(timerInterval);
-
-grid.querySelectorAll("button").forEach(b=>b.disabled=true);
-
-if(i===target){
-
-let bonus=timeLeft;
-
-score+=10+bonus;
-
-document.getElementById("message").textContent="🎯 Excellent! +"+(10+bonus)+" points";
-
-}else{
-
-document.getElementById("message").textContent="❌ Wrong! Keep going.";
-
-}
-
-document.getElementById("score").textContent=score;
-
-questionIndex++;
-
-document.getElementById("nextButton").hidden=false;
-
+const ui={
+en:{welcome:"Challenge Your Mind!",intro:"Choose a category, answer 20 questions, and beat your best score.",cats:"Categories",qs:"Questions each",levels:"Difficulty levels",next:"Next question →",back:"Back to categories",complete:"Challenge complete!",points:"Points",correct:"Correct answers",again:"Play again",home:"Categories",question:"Question",time:"Time",medium:"Medium",hard:"Hard",expert:"Expert",right:"Correct! Great work.",wrong:"Not quite. The correct answer is: ",timeout:"Time is up! Correct answer: ",end:"You scored {score} points and got {correct} out of 20 correct.",level:"Level"},
+ar:{welcome:"اختبر ذكاءك!",intro:"اختر قسماً، أجب عن 20 سؤالاً، وحاول تحطيم رقمك القياسي.",cats:"الأقسام",qs:"سؤالاً في كل قسم",levels:"مستويات صعوبة",next:"السؤال التالي ←",back:"العودة للأقسام",complete:"انتهى التحدي!",points:"النقاط",correct:"الإجابات الصحيحة",again:"العب مجدداً",home:"الأقسام",question:"السؤال",time:"الوقت",medium:"متوسط",hard:"صعب",expert:"خبير",right:"إجابة صحيحة! أحسنت.",wrong:"ليست صحيحة. الإجابة الصحيحة: ",timeout:"انتهى الوقت! الإجابة الصحيحة: ",end:"حققت {score} نقطة وأجبت عن {correct} من 20 بشكل صحيح.",level:"المستوى"}
 };
-
-grid.appendChild(btn);
-
+let lang="en",current=null,items=[],idx=0,score=0,correct=0,locked=false,tick=null,seconds=20;
+const $=id=>document.getElementById(id);
+function tr(k){return ui[lang][k]}
+function renderHome(){
+$("home").classList.remove("hidden");$("game").classList.add("hidden");$("result").classList.add("hidden");
+$("welcome").textContent=tr("welcome");$("intro").textContent=tr("intro");$("catsLabel").textContent=tr("cats");$("qsLabel").textContent=tr("qs");$("levelsLabel").textContent=tr("levels");
+$("categories").innerHTML=categories.map(c=>`<div class="card" data-id="${c.id}"><div class="icon">${c.icon}</div><h3>${lang==="en"?c.en:c.ar}</h3><p>${lang==="en"?c.desc:c.dar}</p></div>`).join("");
+document.querySelectorAll(".card").forEach(el=>el.addEventListener("click",()=>start(el.dataset.id)));
 }
-
-timeLeft=15;
-
-document.getElementById("timer").textContent=timeLeft;
-
-timerInterval=setInterval(()=>{
-
-if(answered)return;
-
-timeLeft--;
-
-document.getElementById("timer").textContent=timeLeft;
-
-if(timeLeft<=0){
-
-clearInterval(timerInterval);
-
-answered=true;
-
-grid.querySelectorAll("button").forEach(b=>b.disabled=true);
-
-document.getElementById("message").textContent="⏰ Time is up!";
-
-questionIndex++;
-
-document.getElementById("nextButton").hidden=false;
-
+function start(id){current=categories.find(c=>c.id===id);items=[...Q[id]].sort(()=>Math.random()-.5);idx=0;score=0;correct=0;$("home").classList.add("hidden");$("result").classList.add("hidden");$("game").classList.remove("hidden");$("catName").textContent=lang==="en"?current.en:current.ar;showQuestion();}
+function showQuestion(){
+locked=false;clearInterval(tick);seconds=20;$("timer").textContent="⏱ "+seconds;$("score").textContent="⭐ "+score;$("feedback").textContent="";$("next").classList.add("hidden");
+let q=items[idx],level=idx<7?"medium":idx<14?"hard":"expert";
+$("level").textContent=tr(level);$("levelText").textContent=tr(level).toUpperCase();$("progressText").textContent=(lang==="en"?"Question ":"السؤال ")+(idx+1)+" / 20";$("bar").style.width=((idx+1)/20*100)+"%";
+$("question").textContent=lang==="en"?q[0]:q[1];
+$("answers").innerHTML=(lang==="en"?q[2]:q[3]).map((a,i)=>`<button class="answer" data-i="${i}">${String.fromCharCode(65+i)}. ${a}</button>`).join("");
+document.querySelectorAll(".answer").forEach(b=>b.addEventListener("click",()=>choose(+b.dataset.i)));
+tick=setInterval(()=>{seconds--;$("timer").textContent="⏱ "+seconds;if(seconds<=0){clearInterval(tick);reveal(-1)}},1000);
 }
-
-},1000);
-
-}
-
-function finishGame(){
-
-clearInterval(timerInterval);
-
-clearTimeout(memoryTimeout);
-
-document.getElementById("question").textContent="🏆 Challenge Completed!";
-
-document.getElementById("oddGrid").innerHTML="";
-
-document.getElementById("answers").innerHTML="";
-
-document.getElementById("progressBar").style.width="100%";
-
-document.getElementById("message").innerHTML=
-
-"Your final score: <span style='color:#ffd166'>"+score+"</span><br><br>Great job!";
-
-let btn=document.createElement("button");
-
-btn.textContent="🔄 Play Again";
-
-btn.onclick=()=>startGame(currentGame);
-
-document.getElementById("answers").appendChild(btn);
-
-}
-
-function showMenu(){
-
-clearInterval(timerInterval);
-
-clearTimeout(memoryTimeout);
-
-document.getElementById("gameArea").hidden=true;
-
-document.getElementById("menu").hidden=false;
-
-document.getElementById("oddGrid").innerHTML="";
-
-document.getElementById("answers").innerHTML="";
-
-}
-
-</script>
-
-</body>
-
-</html>
+function choose(n){if(locked)return;reveal(n)}
+function reveal(n){if(locked)return;locked=true;clearInterval(tick);let q=items[idx],right=q[4],buttons=[...document.querySelectorAll(".answer")];buttons.forEach((b,i)=>{b.disabled=true;if(i===right)b.classList.add("correct");if(i===n&&n!==right)b.classList.add("wrong")});
+if(n===right){correct++;score+=idx<7?10:idx<14?15:20;$("feedback").textContent=tr("right")}else{$("feedback").textContent=(n===-1?tr("timeout"):tr("wrong"))+(lang==="en"?q[2][right]:q[3][right])}
+$("score").textContent="⭐ "+score;$("next").textContent=idx===19?(lang==="en"?"See result":"عرض النتيجة"):tr("next");$("next").classList.remove("hidden");}
+function next(){if(idx<19){idx++;showQuestion()}else finish()}
+function finish(){clearInterval(tick);$("game").classList.add("hidden");$("result").classList.remove("hidden");$("resultTitle").textContent=tr("complete");$("resultText").textContent=tr("end").replace("{score}",score).replace("{correct}",correct);$("finalScore").textContent=score;$("correctCount").textContent=correct+"/20";$("pointsLabel").textContent=tr("points");$("correctLabel").textContent=tr("correct");$("again").textContent=tr("again");$("homeBtn").textContent=tr("home")}
+$("next").addEventListener("click",next);$("quit").addEventListener("click",()=>{clearInterval(tick);renderHome()});$("again").addEventListener("click",()=>start(current.id));$("homeBtn").addEventListener("click",renderHome);
+$("lang").addEventListener("click",()=>{lang=lang==="en"?"ar":"en";document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";$("lang").textContent=lang==="en"?"العربية":"English";if(!$("game").classList.contains("hidden")){clearInterval(tick);renderHome()}else if(!$("result").classList.contains("hidden")){ $("resultTitle").textContent=tr("complete");$("pointsLabel").textContent=tr("points");$("correctLabel").textContent=tr("correct");$("again").textContent=tr("again");$("homeBtn").textContent=tr("home");$("resultText").textContent=tr("end").replace("{score}",score).replace("{correct}",correct)}else renderHome()});
+renderHome();
+</script></body></html>
