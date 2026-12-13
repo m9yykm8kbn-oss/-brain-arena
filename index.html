@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Brain Arena</title>
+
+<style>
+
+body {
+
+  margin: 0;
+
+  font-family: Arial, sans-serif;
+
+  background: #10152b;
+
+  color: white;
+
+  text-align: center;
+
+}
+
+header {
+
+  padding: 35px 15px;
+
+  background: #20294b;
+
+}
+
+h1 { color: #ff65b5; font-size: 38px; }
+
+header p { color: #ddd; }
+
+.container {
+
+  max-width: 700px;
+
+  margin: 25px auto;
+
+  padding: 15px;
+
+}
+
+.game {
+
+  background: #20294b;
+
+  padding: 20px;
+
+  margin: 15px 0;
+
+  border-radius: 15px;
+
+}
+
+button {
+
+  background: #ff65b5;
+
+  color: #10152b;
+
+  border: none;
+
+  padding: 12px 25px;
+
+  border-radius: 9px;
+
+  font-size: 16px;
+
+  font-weight: bold;
+
+}
+
+footer { padding: 25px; color: #aaa; }
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>🧠 Brain Arena</h1>
+
+<p>Challenge Your Mind!</p>
+
+<p>Play. Think. Win.</p>
+
+</header>
+
+<div class="container">
+
+<div class="game">
+
+<h2>🔍 Find the Odd One</h2>
+
+<p>Find the different number:</p>
+
+<h2>7 - 7 - 7 - 9 - 7</h2>
+
+<button onclick="alert('Correct answer: 9!')">Reveal Answer</button>
+
+</div>
+
+<div class="game">
+
+<h2>🧠 Memory Challenge</h2>
+
+<p>Remember these numbers:</p>
+
+<h2 id="numbers">4 - 8 - 2 - 9 - 5</h2>
+
+<button onclick="document.getElementById('numbers').innerHTML='What were the numbers? 4 - 8 - 2 - 9 - 5'">Show Numbers</button>
+
+</div>
+
+<div class="game">
+
+<h2>⚡ Math Speed</h2>
+
+<p>What is 12 × 8?</p>
+
+<button onclick="alert('Correct answer: 96!')">Check Answer</button>
+
+</div>
+
+<div class="game">
+
+<h2>💡 Logic Puzzle</h2>
+
+<p>What has keys but cannot open locks?</p>
+
+<button onclick="alert('A piano!')">Reveal Answer</button>
+
+</div>
+
+<div class="game">
+
+<h2>🖼️ Picture Riddles</h2>
+
+<p>More visual challenges coming soon!</p>
+
+</div>
+
+</div>
+
+<footer>
+
+Brain Arena © 2026
+
+</footer>
+
+</body>
+
+</html>
